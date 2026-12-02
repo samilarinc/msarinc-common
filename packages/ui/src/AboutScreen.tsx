@@ -15,8 +15,11 @@ import type { LucideIcon } from 'lucide-react-native';
 import { type Palette } from '@msarinc/theme-core';
 import { useTheme } from './ThemeProvider';
 
+/** A Lucide icon, or any component drawn the same way (e.g. a brand logo, which Lucide doesn't ship). */
+export type AboutIcon = LucideIcon | React.ComponentType<{ color?: string; size?: number; style?: StyleProp<ViewStyle> }>;
+
 export interface AboutContact {
-  icon: LucideIcon;
+  icon: AboutIcon;
   label: string;
   url: string;
 }

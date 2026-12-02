@@ -3,7 +3,7 @@ export type { ThemeProviderProps } from './ThemeProvider';
 export { default as ThemeToggle } from './ThemeToggle';
 export type { ThemeToggleProps, ThemeToggleLabels } from './ThemeToggle';
 export { default as AboutScreen } from './AboutScreen';
-export type { AboutScreenProps, AboutProfile, AboutContact, AboutSection, AboutUpdate } from './AboutScreen';
+export type { AboutScreenProps, AboutProfile, AboutContact, AboutIcon, AboutSection, AboutUpdate } from './AboutScreen';
 export { default as LanguageSelector } from './LanguageSelector';
 export type { LanguageSelectorProps, LanguageOption } from './LanguageSelector';
 export { default as FontSizeToggle } from './FontSizeToggle';
