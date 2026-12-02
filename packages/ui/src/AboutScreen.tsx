@@ -8,6 +8,8 @@ import {
   Linking,
   TouchableOpacity,
   ImageSourcePropType,
+  type StyleProp,
+  type ViewStyle,
 } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { type Palette } from '@msarinc/theme-core';
@@ -47,15 +49,17 @@ export interface AboutSection {
 export interface AboutScreenProps {
   profile: AboutProfile;
   sections: AboutSection[];
+  /** Overrides the scroll content's column, e.g. a maxWidth and padding matching the app's other screens. */
+  contentStyle?: StyleProp<ViewStyle>;
 }
 
 /** Presentational only: every text comes in through props, already translated. */
-export default function AboutScreen({ profile, sections }: AboutScreenProps) {
+export default function AboutScreen({ profile, sections, contentStyle }: AboutScreenProps) {
   const { colors } = useTheme();
   const styles = getStyles(colors);
 
   return (
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={[styles.content, contentStyle]} showsVerticalScrollIndicator={false}>
       <View style={styles.card}>
         <Image
           source={typeof profile.avatar === 'string' ? { uri: profile.avatar } : profile.avatar}
