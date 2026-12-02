@@ -81,17 +81,19 @@ export default function AboutScreen({ profile, sections, contentStyle }: AboutSc
 
         <View style={styles.divider} />
 
-        {profile.contacts.map((contact) => (
-          <TouchableOpacity
-            key={contact.url}
-            style={styles.infoRow}
-            onPress={() => Linking.openURL(contact.url)}
-            activeOpacity={0.7}
-          >
-            <contact.icon color={colors.primary} size={18} style={styles.infoIcon} />
-            <Text style={styles.infoLink}>{contact.label}</Text>
-          </TouchableOpacity>
-        ))}
+        <View style={[styles.linkRow, styles.contactRow]}>
+          {profile.contacts.map((contact) => (
+            <TouchableOpacity
+              key={contact.url}
+              style={styles.linkButton}
+              onPress={() => Linking.openURL(contact.url)}
+              activeOpacity={0.7}
+            >
+              <contact.icon color={colors.primary} size={16} style={styles.infoIcon} />
+              <Text style={styles.linkText}>{contact.label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
       </View>
 
       {sections.map((section) => (
@@ -175,9 +177,7 @@ const getStyles = (colors: Palette) =>
       backgroundColor: colors.border,
       marginVertical: 16,
     },
-    infoRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
     infoIcon: { marginRight: 8 },
-    infoLink: { fontSize: 14, color: colors.primary, textDecorationLine: 'underline' },
     section: {
       backgroundColor: colors.surface,
       borderRadius: 14,
@@ -191,6 +191,7 @@ const getStyles = (colors: Palette) =>
     sectionText: { fontSize: 14, color: colors.textMuted, lineHeight: 21 },
     justified: { textAlign: 'justify' },
     linkRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
+    contactRow: { justifyContent: 'center', marginTop: 0 },
     linkButton: {
       flexDirection: 'row',
       alignItems: 'center',
