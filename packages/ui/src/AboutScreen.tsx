@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { type Palette } from '@msarinc/theme-core';
-import { useTheme } from './ThemeProvider';
+import { useTheme } from './BaseThemeProvider';
 
 export interface AboutContact {
   icon: LucideIcon;

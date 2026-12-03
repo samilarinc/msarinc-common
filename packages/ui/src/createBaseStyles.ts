@@ -18,7 +18,7 @@ export const paletteToBaseStyleColors = (palette: Palette): BaseStyleColors => (
   text: palette.text,
   textMuted: palette.textMuted,
   primary: palette.primary,
-  onPrimary: palette.white,
+  onPrimary: palette.onPrimary ?? palette.white,
   border: palette.border,
 });
 

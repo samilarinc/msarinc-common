@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, useWindowDimensions } from 'react-native';
-import { useTheme } from './ThemeProvider';
+import { useTheme } from './BaseThemeProvider';
 
 export interface LanguageOption {
   code: string;
