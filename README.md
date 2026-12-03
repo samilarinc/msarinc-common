@@ -115,6 +115,43 @@ The config is read from the app's `EXPO_PUBLIC_FIREBASE_*` environment variables
 client ids from `EXPO_PUBLIC_GOOGLE_*`. Wrap the app in `AuthProvider` and use `useAuth()` for
 `user`, `signInWithGoogle` and `signOutUser`.
 
+### Data display
+
+`ListRow`, `Section`, `Card`, `Badge`, `EmptyState`, `ScreenHeader`, `DataTable`, `Timeline` and the
+print helpers. They take every text and icon through props (icons as `ReactNode`), and rows, headers
+and buttons are at least 48px high (`minHitSize` per component, or `minTouchSize` on the provider).
+
+```tsx
+<Section title={t('settings')} locale="tr">
+  <ListRow title={t('units')} value="UTM" chevron onPress={openUnits} />
+  <ListRow title={t('gnss')} value={<Badge label="3D" tone="success" dot size="sm" />} />
+</Section>
+
+<DataTable
+  data={sectors}
+  keyExtractor={(s) => s.id}
+  columns={[
+    { key: 'name', title: t('name'), flex: 2, sortValue: (s) => s.name },
+    { key: 'pod', title: 'POD', numeric: true, render: (s) => `${s.pod}%`, sortValue: (s) => s.pod },
+  ]}
+  sort={sort}
+  onSortChange={setSort}
+  labels={{ sortBy: (col) => t('sortBy', { col }), sortedAsc: t('asc'), sortedDesc: t('desc') }}
+/>
+```
+
+`DataTable` is a virtualised `FlatList` that scrolls sideways when the columns' `minWidth`s do not
+fit and turns into stacked cards below `compactBreakpoint` (640). `Section` uppercases its title
+with `toLocaleUpperCase(locale)`. `ScreenHeader` has no navigation or safe-area dependency; wire
+`onBack` and insets in the app.
+
+`printPage()` opens the browser's print dialog (no-op on native). Content inside `NoPrint` is left
+out of the printout, `PrintOnly` content appears only there, and `PRINT_PAGE_STYLE` sets A4 margins
+and a white page.
+
+`AboutScreen` also accepts `header`, `footer` (e.g. the version), `scrollEnabled`, and per section
+`items` (selectable rows such as data sources and licences) and `footnote`; `profile` is optional.
+
 ## Development
 
 ```bash
