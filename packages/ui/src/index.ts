@@ -17,3 +17,4 @@ export type { Palette, ThemeName, ThemePreference } from '@msarinc/theme-core';
 export { createBaseStyles, paletteToBaseStyleColors, SHADOW } from './createBaseStyles';
 export type { BaseStyleColors, BaseStyles } from './createBaseStyles';
 export { SPACING, RADIUS, FONT_SIZES } from '@msarinc/theme-core';
+export * from './overlays';
