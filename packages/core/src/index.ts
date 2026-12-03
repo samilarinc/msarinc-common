@@ -6,3 +6,5 @@ export type { ThemeStorageAdapter, ThemeStore, ThemeStoreOptions } from './creat
 export { TOUCH, DEFAULT_MIN_TOUCH_SIZE } from './tokens';
 export { EXTRA_THEMES, HIGH_CONTRAST_PALETTE, NIGHT_RED_PALETTE, resolveSemanticColors } from './fieldThemes';
 export type { ExtraThemeName, SemanticColors, ThemeDefinition } from './fieldThemes';
+export { NELAZIM_WEB_ORIGIN, buildShoppingLink, parseShoppingLink } from './shoppingLink';
+export type { ShoppingLink, ShoppingLinkItem } from './shoppingLink';

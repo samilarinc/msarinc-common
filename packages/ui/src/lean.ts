@@ -7,6 +7,8 @@ export { default as FontSizeToggle } from './FontSizeToggle';
 export type { FontSizeToggleProps, FontSizeToggleLabels } from './FontSizeToggle';
 export { createBaseStyles, paletteToBaseStyleColors, SHADOW } from './createBaseStyles';
 export type { BaseStyleColors, BaseStyles } from './createBaseStyles';
+export { shadow } from './shadow';
+export type { ShadowOptions } from './shadow';
 export {
   PALETTES,
   THEME_NAMES,

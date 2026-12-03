@@ -9,13 +9,18 @@ import {
   TouchableOpacity,
   ImageSourcePropType,
   Pressable,
+  type StyleProp,
+  type ViewStyle,
 } from 'react-native';
 import type { LucideIcon } from 'lucide-react-native';
 import { type Palette } from '@msarinc/theme-core';
 import { useTheme } from './BaseThemeProvider';
 
+/** A Lucide icon, or any component drawn the same way (e.g. a brand logo, which Lucide doesn't ship). */
+export type AboutIcon = LucideIcon | React.ComponentType<{ color?: string; size?: number; style?: StyleProp<ViewStyle> }>;
+
 export interface AboutContact {
-  icon: LucideIcon;
+  icon: AboutIcon;
   label: string;
   url: string;
 }
@@ -25,6 +30,8 @@ export interface AboutProfile {
   avatar: string | ImageSourcePropType;
   name: string;
   role: string;
+  /** Optional highlighted link (e.g. a donation page) shown as a button under the role. */
+  support?: AboutContact;
   contacts: AboutContact[];
 }
 
@@ -42,8 +49,12 @@ export interface AboutSectionItem {
 export interface AboutSection {
   title: string;
   text?: string;
+  /** Justify the text to both edges. */
+  justify?: boolean;
+  /** URL pill buttons shown side by side under the text, e.g. the sites a section credits. */
+  links?: AboutContact[];
   updates?: AboutUpdate[];
-  /** Rows such as data sources or licences; text is selectable unless the row is pressable. */
+  /** Stacked title/subtitle rows under the links, e.g. data sources with their licence; text is selectable unless the row is pressable. */
   items?: AboutSectionItem[];
   /** Small print under the section, e.g. a data accuracy note. */
   footnote?: string;
@@ -59,14 +70,21 @@ export interface AboutScreenProps {
   footer?: string;
   /** Set to false to render a plain View inside a parent scroll container. Default: true. */
   scrollEnabled?: boolean;
+  /** Overrides the content column, e.g. a maxWidth and padding matching the app's other screens. */
+  contentStyle?: StyleProp<ViewStyle>;
 }
 
 /** Presentational only: every text comes in through props, already translated. */
-export default function AboutScreen({ profile, sections, header, footer, scrollEnabled = true }: AboutScreenProps) {
-  const theme = useTheme();
-  const { colors } = theme;
+export default function AboutScreen({
+  profile,
+  sections,
+  header,
+  footer,
+  scrollEnabled = true,
+  contentStyle,
+}: AboutScreenProps) {
+  const { colors, minTouchSize } = useTheme();
   const styles = getStyles(colors);
-  const minItemHeight = (theme as { minTouchSize?: number }).minTouchSize ?? 48;
 
   const body = (
     <>
@@ -80,19 +98,32 @@ export default function AboutScreen({ profile, sections, header, footer, scrollE
           <Text style={styles.name}>{profile.name}</Text>
           <Text style={styles.role}>{profile.role}</Text>
 
+          {profile.support && (
+            <TouchableOpacity
+              style={styles.supportButton}
+              onPress={() => Linking.openURL(profile.support!.url)}
+              activeOpacity={0.8}
+            >
+              <profile.support.icon color={colors.white} size={16} style={styles.infoIcon} />
+              <Text style={styles.supportText}>{profile.support.label}</Text>
+            </TouchableOpacity>
+          )}
+
           <View style={styles.divider} />
 
-          {profile.contacts.map((contact) => (
-            <TouchableOpacity
-              key={contact.url}
-              style={styles.infoRow}
-              onPress={() => Linking.openURL(contact.url)}
-              activeOpacity={0.7}
-            >
-              <contact.icon color={colors.primary} size={18} style={styles.infoIcon} />
-              <Text style={styles.infoLink}>{contact.label}</Text>
-            </TouchableOpacity>
-          ))}
+          <View style={[styles.linkRow, styles.contactRow]}>
+            {profile.contacts.map((contact) => (
+              <TouchableOpacity
+                key={contact.url}
+                style={styles.linkButton}
+                onPress={() => Linking.openURL(contact.url)}
+                activeOpacity={0.7}
+              >
+                <contact.icon color={colors.primary} size={16} style={styles.infoIcon} />
+                <Text style={styles.linkText}>{contact.label}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
       )}
 
@@ -101,9 +132,23 @@ export default function AboutScreen({ profile, sections, header, footer, scrollE
           <Text style={styles.sectionTitle}>{section.title}</Text>
 
           {section.text && (
-            <Text selectable style={styles.sectionText}>
-              {section.text}
-            </Text>
+            <Text style={[styles.sectionText, section.justify && styles.justified]}>{section.text}</Text>
+          )}
+
+          {section.links && (
+            <View style={styles.linkRow}>
+              {section.links.map((link) => (
+                <TouchableOpacity
+                  key={link.url}
+                  style={styles.linkButton}
+                  onPress={() => Linking.openURL(link.url)}
+                  activeOpacity={0.7}
+                >
+                  <link.icon color={colors.primary} size={16} style={styles.infoIcon} />
+                  <Text style={styles.linkText}>{link.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           )}
 
           {section.items?.map((item, i) => {
@@ -120,7 +165,7 @@ export default function AboutScreen({ profile, sections, header, footer, scrollE
                 ) : null}
               </View>
             );
-            const rowStyle = [styles.item, { minHeight: minItemHeight }, i > 0 && styles.itemDivider];
+            const rowStyle = [styles.item, { minHeight: minTouchSize }, i > 0 && styles.itemDivider];
             return pressable ? (
               <Pressable
                 key={`${item.title}-${i}`}
@@ -170,10 +215,10 @@ export default function AboutScreen({ profile, sections, header, footer, scrollE
     </>
   );
 
-  if (!scrollEnabled) return <View style={styles.content}>{body}</View>;
+  if (!scrollEnabled) return <View style={[styles.content, contentStyle]}>{body}</View>;
 
   return (
-    <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={[styles.content, contentStyle]} showsVerticalScrollIndicator={false}>
       {body}
     </ScrollView>
   );
@@ -202,15 +247,23 @@ const getStyles = (colors: Palette) =>
     avatar: { width: 72, height: 72, borderRadius: 18, marginBottom: 12 },
     name: { fontSize: 18, fontWeight: '700', color: colors.text, textAlign: 'center' },
     role: { fontSize: 14, fontWeight: '500', color: colors.textMuted, marginTop: 2 },
+    supportButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: colors.primary,
+      borderRadius: 999,
+      paddingVertical: 8,
+      paddingHorizontal: 16,
+      marginTop: 14,
+    },
+    supportText: { fontSize: 14, fontWeight: '600', color: colors.white },
     divider: {
       width: '100%',
       height: 1,
       backgroundColor: colors.border,
       marginVertical: 16,
     },
-    infoRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 10 },
     infoIcon: { marginRight: 8 },
-    infoLink: { fontSize: 14, color: colors.primary, textDecorationLine: 'underline' },
     section: {
       backgroundColor: colors.surface,
       borderRadius: 14,
@@ -222,6 +275,19 @@ const getStyles = (colors: Palette) =>
     },
     sectionTitle: { fontSize: 15, fontWeight: '600', color: colors.text, marginBottom: 8 },
     sectionText: { fontSize: 14, color: colors.textMuted, lineHeight: 21 },
+    justified: { textAlign: 'justify' },
+    linkRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
+    contactRow: { justifyContent: 'center', marginTop: 0 },
+    linkButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.border,
+      borderRadius: 999,
+      paddingVertical: 8,
+      paddingHorizontal: 14,
+    },
+    linkText: { fontSize: 14, fontWeight: '600', color: colors.primary },
     updateItem: {
       marginBottom: 12,
       borderBottomWidth: 1,
