@@ -35,19 +35,40 @@ export interface ThemeToggleProps {
   /** Adds a 'System' option that follows the device's light/dark setting. Default: false. */
   includeSystem?: boolean;
   labels?: Partial<ThemeToggleLabels>;
+  /** Extra themes (see ThemeProvider extraThemes), appended after the built-in options. Default: none. */
+  extraOptions?: ThemeToggleExtraOption[];
 }
 
-export default function ThemeToggle({ compact, breakpoint = 640, includeSystem = false, labels }: ThemeToggleProps) {
-  const { preference, setTheme, colors } = useTheme();
+export interface ThemeToggleExtraOption {
+  name: string;
+  label: string;
+  Icon: LucideIcon;
+}
+
+const NO_EXTRA_OPTIONS: ThemeToggleExtraOption[] = [];
+
+export default function ThemeToggle({
+  compact,
+  breakpoint = 640,
+  includeSystem = false,
+  labels,
+  extraOptions = NO_EXTRA_OPTIONS,
+}: ThemeToggleProps) {
+  const { preference: basePreference, activePreference, setTheme, colors } = useTheme();
   const { width } = useWindowDimensions();
   const isCompact = compact ?? width < breakpoint;
   const resolvedLabels = { ...DEFAULT_LABELS, ...labels };
 
   const LABEL_KEYS = { system: 'system', light: 'light', dark: 'dark', 'lights-out': 'lightsOut' } as const;
-  const OPTIONS = THEME_ICONS.filter((o) => includeSystem || o.name !== 'system').map((o) => ({
-    ...o,
-    label: resolvedLabels[LABEL_KEYS[o.name]],
-  }));
+  const OPTIONS: { name: string; Icon: LucideIcon; label: string }[] = [
+    ...THEME_ICONS.filter((o) => includeSystem || o.name !== 'system').map((o) => ({
+      ...o,
+      label: resolvedLabels[LABEL_KEYS[o.name]],
+    })),
+    ...extraOptions,
+  ];
+  // An extra theme without its own option highlights its base theme.
+  const preference = OPTIONS.some((o) => o.name === activePreference) ? activePreference : basePreference;
 
   if (isCompact) {
     const currentIndex = Math.max(0, OPTIONS.findIndex((o) => o.name === preference));
