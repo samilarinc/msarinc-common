@@ -8,7 +8,7 @@ native and on the web through `react-native-web`, so there is no separate DOM pa
 | Package | Path | Contents |
 | --- | --- | --- |
 | `@msarinc/theme-core` | `packages/core` | Palettes (`light`, `dark`, `lights-out`, opt-in `high-contrast` and `night`), design tokens (`SPACING`, `RADIUS`, `FONT_SIZES`, `TOUCH`) and a storage-agnostic theme store. No React dependency. |
-| `@msarinc/ui` | `packages/ui` | `ThemeProvider`, `BaseThemeProvider`, `ThemeToggle`, `Touchable`, `Button`, `IconButton`, `LanguageSelector`, `FontSizeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`, a base style kit (`createBaseStyles`), form controls and data display components. |
+| `@msarinc/ui` | `packages/ui` | `ThemeProvider`, `BaseThemeProvider`, `ThemeToggle`, `Touchable`, `Button`, `IconButton`, `LanguageSelector`, `FontSizeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`, a base style kit (`createBaseStyles`), form controls, data display components, dialogs, sheets, toasts and progress indicators. |
 | `@msarinc/i18n-common` | `packages/i18n` | Translation strings shared by every app (`tr`, `en`), exported as plain resources. |
 | `@msarinc/firebase` | `packages/firebase` | Firebase setup, Google sign-in (`AuthProvider`, `useAuth`) and Firestore helpers. |
 | `@msarinc/supabase` | `packages/supabase` | Supabase Storage helpers (`uploadImage`, `deleteImage`). |
@@ -225,6 +225,36 @@ and a white page.
 
 `AboutScreen` also accepts `header`, `footer` (e.g. the version), `scrollEnabled`, and per section
 `items` (selectable rows such as data sources and licences) and `footnote`; `profile` is optional.
+
+### Overlays and feedback
+
+Themed replacements for `Alert.alert`, which does nothing on the web and ignores the app theme on
+native. Place `OverlayProvider` once inside `ThemeProvider`; it hosts `useConfirm` dialogs and
+`useToast` toasts.
+
+```tsx
+import { OverlayProvider, useConfirm, useToast } from '@msarinc/ui';
+
+const confirm = useConfirm();
+const toast = useToast();
+
+if (await confirm({ title: t('delete_q'), confirmLabel: t('delete'), cancelLabel: t('cancel'), destructive: true })) {
+  remove();
+  toast.show({ message: t('deleted'), tone: 'success' });
+}
+```
+
+| Component | Purpose |
+| --- | --- |
+| `Dialog`, `ConfirmDialog` | Modal with title, message or children and large actions. Escape and the backdrop call `onRequestClose` unless `dismissable={false}`. |
+| `Sheet` | Bottom sheet below 640px, centred panel above (`side="auto"`); `side="bottom"` always slides up. Built on `Modal` and `Animated` only. |
+| `ActionSheet` | List of actions in a `Sheet`; the picked action runs after the sheet has closed, so it may open another dialog. |
+| `Select` | Field that opens a `Sheet` of options, with an optional accent and case insensitive filter (`searchable`). |
+| `useToast`, `Banner` | Transient and inline messages. `danger` is announced assertively, other tones politely. |
+| `ProgressBar`, `Spinner` | Determinate (`value` 0..1) or indeterminate progress, and a palette coloured `ActivityIndicator`. |
+
+Like the other components they contain no text of their own, so labels such as `closeLabel` and
+`cancelLabel` are required props. Touch targets are at least 48px; lower it with `minHitSize`.
 
 ## Development
 

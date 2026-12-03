@@ -10,12 +10,14 @@ import {
   AboutScreen,
   Button,
   EXTRA_THEMES,
+  OverlayProvider,
   SPACING,
   useTheme,
 } from '@msarinc/ui';
 import { ThemeFoundationDemo } from './src/demos/ThemeFoundationDemo';
 import { FormControlsDemo } from './src/demos/FormControlsDemo';
 import DataDisplayDemo from './src/demos/DataDisplayDemo';
+import { OverlaysDemo } from './src/demos/OverlaysDemo';
 import './src/i18n';
 
 const LANGUAGES = [
@@ -61,6 +63,7 @@ const DEMOS: { key: string; title: string; render: () => ReactNode }[] = [
     ),
   },
   { key: 'display', title: 'Display', render: () => <DataDisplayDemo /> },
+  { key: 'overlays', title: 'Overlays', render: () => <OverlaysDemo /> },
 ];
 
 function Demo() {
@@ -115,7 +118,9 @@ function Demo() {
 export default function App() {
   return (
     <ThemeProvider defaultTheme="system" extraThemes={EXTRA_THEMES} waitUntilHydrated>
-      <Demo />
+      <OverlayProvider>
+        <Demo />
+      </OverlayProvider>
     </ThemeProvider>
   );
 }
