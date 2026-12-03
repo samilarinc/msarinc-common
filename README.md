@@ -7,8 +7,8 @@ native and on the web through `react-native-web`, so there is no separate DOM pa
 
 | Package | Path | Contents |
 | --- | --- | --- |
-| `@msarinc/theme-core` | `packages/core` | Palettes (`light`, `dark`, `lights-out`), design tokens (`SPACING`, `RADIUS`, `FONT_SIZES`) and a storage-agnostic theme store. No React dependency. |
-| `@msarinc/ui` | `packages/ui` | `ThemeProvider`, `ThemeToggle`, `LanguageSelector`, `FontSizeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen` and a base style kit (`createBaseStyles`). |
+| `@msarinc/theme-core` | `packages/core` | Palettes (`light`, `dark`, `lights-out`, opt-in `high-contrast` and `night`), design tokens (`SPACING`, `RADIUS`, `FONT_SIZES`, `TOUCH`) and a storage-agnostic theme store. No React dependency. |
+| `@msarinc/ui` | `packages/ui` | `ThemeProvider`, `BaseThemeProvider`, `ThemeToggle`, `Touchable`, `Button`, `IconButton`, `LanguageSelector`, `FontSizeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen` and a base style kit (`createBaseStyles`). |
 | `@msarinc/i18n-common` | `packages/i18n` | Translation strings shared by every app (`tr`, `en`), exported as plain resources. |
 | `@msarinc/firebase` | `packages/firebase` | Firebase setup, Google sign-in (`AuthProvider`, `useAuth`) and Firestore helpers. |
 | `@msarinc/supabase` | `packages/supabase` | Supabase Storage helpers (`uploadImage`, `deleteImage`). |
@@ -83,6 +83,55 @@ To follow the device's light/dark setting, pass `defaultTheme="system"` to `Them
 dialogs follow the app theme; on web, `theme-color`, the page background and `color-scheme` are
 kept in sync. `waitUntilHydrated` delays rendering until the saved preference is read, which avoids
 a flash of the wrong theme at startup.
+
+### Field themes
+
+`EXTRA_THEMES` holds two opt-in themes: `high-contrast` (black on white, at least 7:1, thick
+borders, for sunlight) and `night` (red on black only, to keep dark-adapted eyes). They are never
+offered unless the app asks for them:
+
+```tsx
+import { Contrast, MoonStar } from 'lucide-react-native';
+import { EXTRA_THEMES, ThemeProvider, ThemeToggle } from '@msarinc/ui';
+
+<ThemeProvider extraThemes={EXTRA_THEMES}>...</ThemeProvider>
+
+<ThemeToggle
+  extraOptions={[
+    { name: 'high-contrast', label: t('common:theme.high_contrast'), Icon: Contrast },
+    { name: 'night', label: t('common:theme.night'), Icon: MoonStar },
+  ]}
+/>
+```
+
+While an extra theme is active, `theme` and `preference` report its base theme (`light` or
+`lights-out`), so `Record<ThemeName, ...>` lookups keep working. The real name is in
+`activeTheme` / `activePreference`, and `scheme` (`light` / `dark`) is what to use for the status
+bar. `semantic` adds `success`, `warning`, `info`, `focus`, `surfaceAlt`, `onPrimary` and
+`onDanger`; palettes without these get defaults from `resolveSemanticColors`.
+
+`ThemeProvider` also takes `storage` (any `ThemeStorageAdapter`, e.g. MMKV; a synchronous `get()`
+is read before the first render), `storageKey` (default `theme`) and `minTouchSize` (default 48).
+
+### Buttons and touch targets
+
+`Touchable` (a `Pressable`), `Button` and `IconButton` are at least `minTouchSize` wide and high,
+show pressed feedback and draw a focus ring for keyboard users on the web. `Button` takes `kind`
+(`primary`, `secondary`, `danger`, `ghost`), `size` (`lg` is at least `TOUCH.primary`, 56), `busy`
+and `icon`. `IconButton` needs an `accessibilityLabel`. Icons are plain React nodes: a text glyph
+or an element from any icon set.
+
+```tsx
+<Button kind="primary" size="lg" label={t('common:common.save')} busy={saving} onPress={save} />
+<IconButton icon="+" accessibilityLabel={t('zoom_in')} onPress={zoomIn} />
+```
+
+### Lean entry
+
+`@msarinc/ui/lean` leaves out everything that needs AsyncStorage, `lucide-react-native` or
+`react-dom` (`ThemeProvider`, `ThemeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`), so
+apps without those packages can use the rest. Use `BaseThemeProvider` there; it keeps the
+preference in memory unless `storage` is given. Both entries share one theme context.
 
 ### Localization
 
