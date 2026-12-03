@@ -1,8 +1,10 @@
 import { defineConfig } from 'tsup';
 
 export default defineConfig({
-  entry: ['src/index.ts'],
+  // Both entries share one chunk with the theme context, so lean and main can be mixed.
+  entry: ['src/index.ts', 'src/lean.ts'],
   format: ['esm'],
+  splitting: true,
   dts: true,
   sourcemap: true,
   clean: true,
