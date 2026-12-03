@@ -1,5 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { focusRingStyle } from '../primitives/useFocusRing';
+import { webSpaceKey } from '../primitives/keyboard';
 import { a11yState, formStyles, useFormTheme, type FormColors } from './shared';
 
 const TRACK_WIDTH = 52;
@@ -37,16 +39,24 @@ export function SwitchTrack({ value, colors }: { value: boolean; colors: FormCol
 }
 
 export function Switch({ value, onValueChange, accessibilityLabel, disabled = false, minHitSize, style, testID }: SwitchProps) {
-  const { colors, minTouchSize } = useFormTheme(minHitSize);
+  const { colors, minTouchSize, focusColor } = useFormTheme(minHitSize);
+  const toggle = () => onValueChange(!value);
   return (
     <Pressable
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}
       {...a11yState({ checked: value, disabled })}
       disabled={disabled}
-      onPress={() => onValueChange(!value)}
+      onPress={toggle}
+      {...webSpaceKey(toggle, disabled)}
       testID={testID}
-      style={[styles.hit, { minWidth: Math.max(minTouchSize, TRACK_WIDTH), minHeight: minTouchSize }, disabled && formStyles.disabled, style]}
+      style={(state) => [
+        styles.hit,
+        { minWidth: Math.max(minTouchSize, TRACK_WIDTH), minHeight: minTouchSize },
+        disabled && formStyles.disabled,
+        style,
+        focusRingStyle(state, focusColor),
+      ]}
     >
       <SwitchTrack value={value} colors={colors} />
     </Pressable>

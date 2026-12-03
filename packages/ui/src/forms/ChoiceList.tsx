@@ -1,6 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SPACING } from '@msarinc/theme-core';
+import { focusRingStyle } from '../primitives/useFocusRing';
+import { useRovingGroup } from '../primitives/keyboard';
 import { a11yState, formStyles, useFormTheme } from './shared';
 
 export interface ChoiceOption<T extends string> {
@@ -35,7 +37,17 @@ export function ChoiceList<T extends string>({
   minHitSize,
   style,
 }: ChoiceListProps<T>) {
-  const { colors, minTouchSize } = useFormTheme(minHitSize);
+  const { colors, minTouchSize, focusColor } = useFormTheme(minHitSize);
+  const select = (index: number) => {
+    const next = options[index];
+    if (next && !next.disabled && next.value !== value) onChange(next.value);
+  };
+  const roving = useRovingGroup({
+    count: options.length,
+    selectedIndex: options.findIndex((o) => o.value === value),
+    isDisabled: (i) => !!options[i]?.disabled,
+    onSelect: select,
+  });
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={accessibilityLabel} style={style}>
       {options.map((option, index) => {
@@ -48,16 +60,16 @@ export function ChoiceList<T extends string>({
             accessibilityHint={option.description}
             {...a11yState({ checked: selected, selected, disabled: option.disabled })}
             disabled={option.disabled}
-            onPress={() => {
-              if (!selected) onChange(option.value);
-            }}
+            onPress={() => select(index)}
+            {...roving(index)}
             testID={option.testID}
-            style={({ pressed }) => [
+            style={(state) => [
               styles.row,
               { minHeight: minTouchSize },
               dividers && index > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-              pressed && formStyles.pressed,
+              state.pressed && formStyles.pressed,
               option.disabled && formStyles.disabled,
+              focusRingStyle(state, focusColor),
             ]}
           >
             <View style={styles.text}>

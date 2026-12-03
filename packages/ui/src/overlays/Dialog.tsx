@@ -1,9 +1,9 @@
 import React from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Modal, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { FONT_SIZES, RADIUS, SPACING } from '@msarinc/theme-core';
 import { SHADOW } from '../createBaseStyles';
 import OverlayButton, { type OverlayActionKind } from './OverlayButton';
-import { BACKDROP_COLOR, useOverlayTheme, webFixedFill } from './shared';
+import { BACKDROP_COLOR, useOverlayTheme, webFixedFill, webModalLabel } from './shared';
 
 export type DialogActionKind = OverlayActionKind;
 
@@ -63,11 +63,14 @@ export default function Dialog({
       onRequestClose={requestClose}
       statusBarTranslucent
       supportedOrientations={[...ORIENTATIONS]}
+      {...webModalLabel(title)}
     >
       <View style={styles.overlay}>
-        <Pressable
+        {/* A responder View, not a Pressable: the web focus trap would give a focusable backdrop the initial focus. */}
+        <View
           style={StyleSheet.absoluteFill}
-          onPress={requestClose}
+          onStartShouldSetResponder={() => true}
+          onResponderRelease={requestClose}
           accessible={false}
           importantForAccessibility="no"
         />

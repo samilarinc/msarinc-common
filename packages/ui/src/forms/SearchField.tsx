@@ -37,7 +37,7 @@ export const SearchField = forwardRef<TextInput, SearchFieldProps>(function Sear
   },
   ref,
 ) {
-  const { colors, minTouchSize } = useFormTheme(minHitSize);
+  const { colors, minTouchSize, focusColor } = useFormTheme(minHitSize);
   const [focused, setFocused] = useState(false);
   const [uncontrolledText, setUncontrolledText] = useState(defaultValue ?? '');
   const inputRef = useRef<TextInput>(null);
@@ -92,11 +92,11 @@ export const SearchField = forwardRef<TextInput, SearchFieldProps>(function Sear
           setFocused(false);
           onBlur?.(e);
         }}
-        style={[styles.input, { color: colors.text, minHeight: minTouchSize - 2 * FIELD_BORDER }, webNoOutline, style]}
+        style={[styles.input, { color: colors.text, minHeight: minTouchSize, marginVertical: -FIELD_BORDER }, webNoOutline, style]}
         {...rest}
       />
       {text.length > 0 && editable ? (
-        <FieldButton accessibilityLabel={clearLabel} onPress={clear} size={minTouchSize}>
+        <FieldButton accessibilityLabel={clearLabel} onPress={clear} size={minTouchSize} focusColor={focusColor}>
           {clearIcon ?? <CrossGlyph color={colors.textMuted} />}
         </FieldButton>
       ) : null}

@@ -81,7 +81,7 @@ export const TextField = forwardRef<TextInput, TextFieldProps>(function TextFiel
             setFocused(false);
             onBlur?.(e);
           }}
-          style={[styles.input, { color: colors.text, minHeight: minTouchSize - 2 * FIELD_BORDER }, webNoOutline, style]}
+          style={[styles.input, { color: colors.text, minHeight: minTouchSize, marginVertical: -FIELD_BORDER }, webNoOutline, style]}
           {...rest}
         />
         {trailing}

@@ -1,6 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { FONT_SIZES, RADIUS, SPACING } from '@msarinc/theme-core';
+import { focusRingStyle } from '../primitives/useFocusRing';
+import { useRovingGroup } from '../primitives/keyboard';
 import { a11yState, formStyles, useFormTheme } from './shared';
 
 export interface SegmentOption<T extends string> {
@@ -34,15 +36,25 @@ export function SegmentedControl<T extends string>({
   minHitSize,
   style,
 }: SegmentedControlProps<T>) {
-  const { colors, minTouchSize } = useFormTheme(minHitSize);
+  const { colors, minTouchSize, focusColor } = useFormTheme(minHitSize);
   const height = size === 'lg' ? minTouchSize + 8 : minTouchSize;
+  const select = (index: number) => {
+    const next = options[index];
+    if (next && next.value !== value) onChange(next.value);
+  };
+  const roving = useRovingGroup({
+    count: options.length,
+    selectedIndex: options.findIndex((o) => o.value === value),
+    isDisabled: () => disabled,
+    onSelect: select,
+  });
   return (
     <View
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
       style={[styles.container, { borderColor: colors.border, backgroundColor: colors.surface }, disabled && formStyles.disabled, style]}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const selected = option.value === value;
         return (
           <Pressable
@@ -51,19 +63,19 @@ export function SegmentedControl<T extends string>({
             accessibilityLabel={option.accessibilityLabel ?? option.label}
             {...a11yState({ checked: selected, selected, disabled })}
             disabled={disabled}
-            onPress={() => {
-              if (!selected) onChange(option.value);
-            }}
+            onPress={() => select(index)}
+            {...roving(index)}
             testID={option.testID}
-            style={({ pressed }) => [
+            style={(state) => [
               styles.segment,
               { minHeight: height, minWidth: minTouchSize },
               selected && { backgroundColor: colors.primary },
-              pressed && !selected && formStyles.pressed,
+              state.pressed && !selected && formStyles.pressed,
+              focusRingStyle(state, focusColor),
             ]}
           >
             <Text
-              numberOfLines={1}
+              numberOfLines={2}
               style={[
                 styles.label,
                 size === 'lg' && styles.labelLarge,
@@ -88,6 +100,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.sm,
     borderRadius: RADIUS.sm - 2,
   },
-  label: { fontSize: FONT_SIZES.medium - 1, fontWeight: '600' },
+  label: { fontSize: FONT_SIZES.medium - 1, fontWeight: '600', textAlign: 'center' },
   labelLarge: { fontSize: FONT_SIZES.large - 2 },
 });

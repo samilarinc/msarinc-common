@@ -2,6 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SPACING } from '@msarinc/theme-core';
 import { SwitchTrack } from './Switch';
+import { focusRingStyle } from '../primitives/useFocusRing';
+import { webSpaceKey } from '../primitives/keyboard';
 import { a11yState, formStyles, useFormTheme } from './shared';
 
 export interface SwitchRowProps {
@@ -17,7 +19,8 @@ export interface SwitchRowProps {
 }
 
 export function SwitchRow({ title, subtitle, value, onValueChange, disabled = false, minHitSize, style, testID }: SwitchRowProps) {
-  const { colors, minTouchSize } = useFormTheme(minHitSize);
+  const { colors, minTouchSize, focusColor } = useFormTheme(minHitSize);
+  const toggle = () => onValueChange(!value);
   return (
     <Pressable
       accessibilityRole="switch"
@@ -25,14 +28,16 @@ export function SwitchRow({ title, subtitle, value, onValueChange, disabled = fa
       accessibilityHint={subtitle}
       {...a11yState({ checked: value, disabled })}
       disabled={disabled}
-      onPress={() => onValueChange(!value)}
+      onPress={toggle}
+      {...webSpaceKey(toggle, disabled)}
       testID={testID}
-      style={({ pressed }) => [
+      style={(state) => [
         styles.row,
         { minHeight: minTouchSize },
-        pressed && formStyles.pressed,
+        state.pressed && formStyles.pressed,
         disabled && formStyles.disabled,
         style,
+        focusRingStyle(state, focusColor),
       ]}
     >
       <View style={styles.text}>

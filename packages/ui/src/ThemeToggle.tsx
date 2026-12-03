@@ -38,6 +38,8 @@ export interface ThemeToggleProps {
   labels?: Partial<ThemeToggleLabels>;
   /** Extra themes (see ThemeProvider extraThemes), appended after the built-in options. Default: none. */
   extraOptions?: ThemeToggleExtraOption[];
+  /** Height of each option, e.g. minTouchSize (48) for gloved use. Default: 32 (36 when compact). */
+  buttonSize?: number;
 }
 
 export interface ThemeToggleExtraOption {
@@ -54,7 +56,10 @@ export default function ThemeToggle({
   includeSystem = false,
   labels,
   extraOptions = NO_EXTRA_OPTIONS,
+  buttonSize,
 }: ThemeToggleProps) {
+  const sized = buttonSize ? { width: buttonSize, height: buttonSize, borderRadius: buttonSize / 2 } : undefined;
+  const iconSize = buttonSize ? Math.round(buttonSize * 0.45) : 18;
   const { preference: basePreference, activePreference, setTheme, colors } = useTheme();
   const { width } = useWindowDimensions();
   const isCompact = compact ?? width < breakpoint;
@@ -80,9 +85,9 @@ export default function ThemeToggle({
       <TouchableOpacity
         accessibilityLabel={resolvedLabels.accessibilityLabel(current.label, next.label)}
         onPress={() => setTheme(next.name)}
-        style={[styles.compactButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        style={[styles.compactButton, { backgroundColor: colors.surface, borderColor: colors.border }, sized]}
       >
-        <current.Icon size={18} color={colors.primary} />
+        <current.Icon size={iconSize} color={colors.primary} />
       </TouchableOpacity>
     );
   }
@@ -96,9 +101,9 @@ export default function ThemeToggle({
             key={name}
             accessibilityLabel={label}
             onPress={() => setTheme(name)}
-            style={[styles.button, active && { backgroundColor: colors.background }]}
+            style={[styles.button, sized, active && { backgroundColor: colors.background }]}
           >
-            <Icon size={18} color={active ? colors.primary : colors.textMuted} />
+            <Icon size={iconSize} color={active ? colors.primary : colors.textMuted} />
           </TouchableOpacity>
         );
       })}

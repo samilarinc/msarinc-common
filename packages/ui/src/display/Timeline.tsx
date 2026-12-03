@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 import { SPACING } from '@msarinc/theme-core';
 import { type BadgeTone } from './Badge';
+import { focusRingStyle } from '../primitives/useFocusRing';
 import { useDisplayTheme } from './shared';
 
 export interface TimelineProps<T> {
@@ -52,7 +53,7 @@ export default function Timeline<T>({
   testID,
   listProps,
 }: TimelineProps<T>) {
-  const { colors, tones, min } = useDisplayTheme(minHitSize);
+  const { colors, tones, min, focus } = useDisplayTheme(minHitSize);
 
   const renderItem = ({ item, index }: ListRenderItemInfo<T>) => {
     const first = index === 0;
@@ -101,10 +102,11 @@ export default function Timeline<T>({
         accessibilityRole="button"
         accessibilityLabel={label}
         onPress={() => onItemPress(item)}
-        style={({ pressed }) => [
+        style={(state) => [
           styles.item,
           { minHeight: min },
-          pressed && { backgroundColor: tones.surfaceAlt },
+          state.pressed && { backgroundColor: tones.surfaceAlt },
+          focusRingStyle(state, focus),
         ]}
       >
         {inner}

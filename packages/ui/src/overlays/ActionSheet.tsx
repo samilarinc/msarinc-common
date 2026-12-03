@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { FONT_SIZES, RADIUS, SPACING } from '@msarinc/theme-core';
 import Sheet from './Sheet';
+import { focusRingStyle } from '../primitives/useFocusRing';
 import { useOverlayTheme } from './shared';
 
 export interface ActionSheetAction {
@@ -66,11 +67,12 @@ export default function ActionSheet({
       accessibilityState={{ disabled: !!opts?.disabled }}
       disabled={opts?.disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={(state) => [
         styles.row,
         { minHeight: minHit, borderColor: colors.border },
-        pressed && { backgroundColor: colors.border },
+        state.pressed && { backgroundColor: colors.surfaceAlt },
         opts?.disabled && styles.disabled,
+        focusRingStyle(state, colors.focus),
       ]}
     >
       {opts?.icon ? <View style={styles.icon}>{opts.icon}</View> : null}

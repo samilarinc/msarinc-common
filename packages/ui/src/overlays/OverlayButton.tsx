@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, Text, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { FONT_SIZES, RADIUS, SPACING } from '@msarinc/theme-core';
+import { focusRingStyle } from '../primitives/useFocusRing';
 import { LARGE_HIT_SIZE, type OverlayColors } from './shared';
 
 export type OverlayActionKind = 'primary' | 'secondary' | 'danger' | 'ghost';
@@ -47,7 +48,7 @@ export default function OverlayButton({
       accessibilityState={{ disabled: !!disabled }}
       disabled={disabled}
       onPress={onPress}
-      style={({ pressed }) => [
+      style={(state) => [
         styles.button,
         {
           minHeight: height,
@@ -56,9 +57,10 @@ export default function OverlayButton({
           borderColor: look.border,
           borderWidth,
         },
-        pressed && styles.pressed,
+        state.pressed && styles.pressed,
         disabled && styles.disabled,
         style,
+        focusRingStyle(state, colors.focus),
       ]}
     >
       <Text style={[styles.label, { color: look.fg, fontSize: size === 'lg' ? 18 : FONT_SIZES.medium }]}>
@@ -75,6 +77,8 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.md,
     alignItems: 'center',
     justifyContent: 'center',
+    flexShrink: 1,
+    maxWidth: '100%',
   },
   label: { fontWeight: '600', textAlign: 'center' },
   pressed: { opacity: 0.7 },

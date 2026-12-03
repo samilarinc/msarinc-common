@@ -1,6 +1,7 @@
 import React, { type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { FONT_SIZES, SPACING } from '@msarinc/theme-core';
+import { focusRingStyle } from '../primitives/useFocusRing';
 import { useDisplayTheme } from './shared';
 
 export interface ListRowProps {
@@ -39,7 +40,7 @@ export default function ListRow({
   style,
   testID,
 }: ListRowProps) {
-  const { colors, tones, primary } = useDisplayTheme(minHitSize);
+  const { colors, tones, primary, focus } = useDisplayTheme(minHitSize);
   const pressable = !!(onPress || onLongPress);
   const textValue = typeof value === 'string' || typeof value === 'number' ? String(value) : undefined;
   const label = accessibilityLabel ?? [title, subtitle, textValue].filter(Boolean).join(', ');
@@ -94,10 +95,11 @@ export default function ListRow({
       disabled={disabled}
       onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => [
+      style={(state) => [
         ...base,
-        { backgroundColor: pressed && !disabled ? tones.surfaceAlt : colors.surface },
+        { backgroundColor: state.pressed && !disabled ? tones.surfaceAlt : colors.surface },
         style,
+        focusRingStyle(state, focus),
       ]}
       testID={testID}
     >

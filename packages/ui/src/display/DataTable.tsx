@@ -1,6 +1,7 @@
 import React, { useCallback, useMemo, useState, type ReactNode } from 'react';
 import {
   FlatList,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,9 +13,11 @@ import {
   type ListRenderItemInfo,
   type StyleProp,
   type TextStyle,
+  type ViewProps,
   type ViewStyle,
 } from 'react-native';
 import { RADIUS, SPACING } from '@msarinc/theme-core';
+import { focusRingStyle } from '../primitives/useFocusRing';
 import { useDisplayTheme, withAlpha } from './shared';
 
 export type DataTableSortDir = 'asc' | 'desc';
@@ -133,7 +136,7 @@ export default function DataTable<R>({
   testID,
   listProps,
 }: DataTableProps<R>) {
-  const { colors, tones, min } = useDisplayTheme(minHitSize);
+  const { colors, tones, min, focus } = useDisplayTheme(minHitSize);
   const { width: windowWidth } = useWindowDimensions();
   const [measured, setMeasured] = useState<number | null>(null);
   const [ownSort, setOwnSort] = useState<DataTableSort | undefined>(defaultSort);
@@ -179,6 +182,10 @@ export default function DataTable<R>({
   );
 
   const onLayout = useCallback((e: LayoutChangeEvent) => setMeasured(e.nativeEvent.layout.width), []);
+
+  // Table roles on the web only: on native they would replace the button role that makes rows actionable.
+  const tableRoles = Platform.OS === 'web' && !compact;
+  const role = (name: string) => (tableRoles ? { role: name as ViewProps['role'] } : {});
 
   const sortProps = (column: DataTableColumn<R>) => {
     const sorted = activeSort?.key === column.key ? activeSort.dir : undefined;
@@ -227,6 +234,7 @@ export default function DataTable<R>({
 
   const header = (
     <View
+      {...role('row')}
       style={[
         styles.headerRow,
         { minHeight: min, backgroundColor: colors.surface, borderBottomColor: colors.border },
@@ -248,7 +256,7 @@ export default function DataTable<R>({
         );
         if (!column.sortValue) {
           return (
-            <View key={column.key} style={cellStyle}>
+            <View key={column.key} {...role('columnheader')} style={cellStyle}>
               {title()}
             </View>
           );
@@ -259,8 +267,15 @@ export default function DataTable<R>({
             key={column.key}
             accessibilityRole="button"
             accessibilityLabel={s.accessibilityLabel}
+            {...role('columnheader')}
+            {...(tableRoles ? { 'aria-sort': s.sorted === 'asc' ? 'ascending' : s.sorted === 'desc' ? 'descending' : 'none' } : {})}
             onPress={() => toggleSort(column.key)}
-            style={({ pressed }) => [cellStyle, { minHeight: min }, pressed && { backgroundColor: tones.surfaceAlt }]}
+            style={(state) => [
+              cellStyle,
+              { minHeight: min },
+              state.pressed && { backgroundColor: tones.surfaceAlt },
+              focusRingStyle(state, focus),
+            ]}
           >
             {title(s.arrow)}
           </Pressable>
@@ -287,13 +302,14 @@ export default function DataTable<R>({
               accessibilityLabel={s.accessibilityLabel}
               accessibilityState={{ selected: !!s.sorted }}
               onPress={() => toggleSort(column.key)}
-              style={({ pressed }) => [
+              style={(state) => [
                 styles.chip,
                 {
                   minHeight: min,
                   borderColor: s.sorted ? colors.primary : colors.border,
-                  backgroundColor: pressed ? tones.surfaceAlt : colors.surface,
+                  backgroundColor: state.pressed ? tones.surfaceAlt : colors.surface,
                 },
+                focusRingStyle(state, focus),
               ]}
             >
               <Text style={[styles.chipText, { color: s.sorted ? colors.primary : colors.text }]}>
@@ -323,6 +339,7 @@ export default function DataTable<R>({
       columns.map((column) => (
         <View
           key={column.key}
+          {...role('cell')}
           style={[
             styles.cell,
             {
@@ -348,19 +365,22 @@ export default function DataTable<R>({
 
     if (!pressable) {
       return (
-        <View accessible accessibilityLabel={rowLabel(item)} style={frame(false)}>
+        <View
+          {...(tableRoles ? role('row') : { accessible: true, accessibilityLabel: rowLabel(item) })}
+          style={frame(false)}
+        >
           {body}
         </View>
       );
     }
     return (
       <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={rowLabel(item)}
-        accessibilityState={{ selected }}
+        {...(tableRoles
+          ? { ...role('row'), 'aria-selected': selected }
+          : { accessibilityRole: 'button' as const, accessibilityLabel: rowLabel(item), accessibilityState: { selected } })}
         onPress={onRowPress ? () => onRowPress(item) : undefined}
         onLongPress={onRowLongPress ? () => onRowLongPress(item) : undefined}
-        style={({ pressed }) => frame(pressed)}
+        style={(state) => [frame(state.pressed), focusRingStyle(state, focus)]}
       >
         {body}
       </Pressable>
@@ -385,7 +405,7 @@ export default function DataTable<R>({
   );
 
   return (
-    <View style={[styles.container, style]} onLayout={onLayout} testID={testID}>
+    <View {...role('table')} style={[styles.container, style]} onLayout={onLayout} testID={testID}>
       {overflow ? (
         <ScrollView horizontal contentContainerStyle={{ width: totalMinWidth }}>
           {list}

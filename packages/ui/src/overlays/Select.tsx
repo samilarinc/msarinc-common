@@ -2,6 +2,8 @@ import React, { useMemo, useState } from 'react';
 import { FlatList, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { FONT_SIZES, RADIUS, SPACING } from '@msarinc/theme-core';
 import Sheet from './Sheet';
+import { focusRingStyle, webOutlineNone } from '../primitives/useFocusRing';
+import { webSpaceKey } from '../primitives/keyboard';
 import { useOverlayTheme } from './shared';
 
 export interface SelectOption<T extends string> {
@@ -64,6 +66,7 @@ export default function Select<T extends string>({
   const { colors, minHit } = useOverlayTheme(minHitSize);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
   const selected = options.find((o) => o.value === value);
   const shownValue = selected?.label ?? placeholder ?? '';
 
@@ -101,11 +104,12 @@ export default function Select<T extends string>({
           setQuery('');
           setOpen(true);
         }}
-        style={({ pressed }) => [
+        style={(state) => [
           styles.trigger,
           { minHeight: minHit, borderColor, backgroundColor: colors.surface },
-          pressed && styles.pressed,
+          state.pressed && styles.pressed,
           disabled && styles.disabled,
+          focusRingStyle(state, colors.focus),
         ]}
       >
         <Text
@@ -148,9 +152,17 @@ export default function Select<T extends string>({
               autoCorrect={false}
               autoCapitalize="none"
               returnKeyType="search"
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setSearchFocused(false)}
               style={[
                 styles.search,
-                { minHeight: minHit, color: colors.text, borderColor: colors.border, backgroundColor: colors.background },
+                {
+                  minHeight: minHit,
+                  color: colors.text,
+                  borderColor: searchFocused ? colors.focus : colors.border,
+                  backgroundColor: colors.background,
+                },
+                webOutlineNone,
               ]}
             />
           )}
@@ -173,14 +185,16 @@ export default function Select<T extends string>({
                   aria-checked={isSelected}
                   disabled={item.disabled}
                   onPress={() => choose(item)}
-                  style={({ pressed }) => [
+                  {...webSpaceKey(() => choose(item), item.disabled)}
+                  style={(state) => [
                     styles.option,
                     {
                       minHeight: minHit,
                       borderColor: isSelected ? colors.primary : colors.border,
-                      backgroundColor: pressed ? colors.border : 'transparent',
+                      backgroundColor: state.pressed ? colors.surfaceAlt : 'transparent',
                     },
                     item.disabled && styles.disabled,
+                    focusRingStyle(state, colors.focus),
                   ]}
                 >
                   <View style={styles.optionText}>

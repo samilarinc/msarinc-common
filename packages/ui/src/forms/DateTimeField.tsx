@@ -54,7 +54,7 @@ export function DateTimeField({
   containerStyle,
   testID,
 }: DateTimeFieldProps) {
-  const { colors, minTouchSize } = useFormTheme(minHitSize);
+  const { colors, minTouchSize, focusColor } = useFormTheme(minHitSize);
   const [text, setText] = useState(() => formatDateTime(value, mode, locale));
   const [focused, setFocused] = useState(false);
   const parse = (t: string) => parseDateTime(t, mode, locale, value);
@@ -112,6 +112,8 @@ export function DateTimeField({
             onPress={setNow}
             disabled={disabled}
             size={minTouchSize}
+            focusColor={focusColor}
+            style={styles.nowButton}
             testID={testID ? `${testID}-now` : undefined}
           >
             <FieldButtonText color={colors.primary}>{nowLabel}</FieldButtonText>
@@ -123,5 +125,6 @@ export function DateTimeField({
 }
 
 const styles = StyleSheet.create({
-  input: { fontVariant: ['tabular-nums'] },
+  input: { fontVariant: ['tabular-nums'], minWidth: 120 },
+  nowButton: { flexShrink: 1, maxWidth: '50%' },
 });

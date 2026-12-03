@@ -11,8 +11,9 @@ import {
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import { FONT_SIZES, RADIUS, SPACING, type Palette } from '@msarinc/theme-core';
+import { FONT_SIZES, RADIUS, SPACING } from '@msarinc/theme-core';
 import { useTheme } from '../BaseThemeProvider';
+import { focusRingStyle, webOutlineNone } from '../primitives/useFocusRing';
 
 export const DEFAULT_MIN_TOUCH_SIZE = 48;
 export const FIELD_BORDER = 2;
@@ -28,12 +29,10 @@ export interface FormColors {
   danger: string;
 }
 
-type ThemeWithTouchSize = ReturnType<typeof useTheme> & { minTouchSize?: number };
-
 export function useFormTheme(minHitSize?: number) {
-  const theme = useTheme() as ThemeWithTouchSize;
-  // onPrimary is an optional palette field; older palettes only have white.
-  const palette = theme.colors as Palette & { onPrimary?: string };
+  const theme = useTheme();
+  const palette = theme.colors;
+  const onPrimary = theme.semantic.onPrimary;
   const colors = useMemo<FormColors>(
     () => ({
       background: palette.background,
@@ -41,13 +40,17 @@ export function useFormTheme(minHitSize?: number) {
       text: palette.text,
       textMuted: palette.textMuted,
       primary: palette.primary,
-      onPrimary: palette.onPrimary ?? palette.white,
+      onPrimary,
       border: palette.border,
       danger: palette.danger,
     }),
-    [palette],
+    [palette, onPrimary],
   );
-  return { colors, minTouchSize: minHitSize ?? theme.minTouchSize ?? DEFAULT_MIN_TOUCH_SIZE };
+  return {
+    colors,
+    minTouchSize: minHitSize ?? theme.minTouchSize ?? DEFAULT_MIN_TOUCH_SIZE,
+    focusColor: theme.semantic.focus,
+  };
 }
 
 // react-native-web 0.21 ignores accessibilityState, so the state is also passed as aria-* props.
@@ -77,12 +80,10 @@ export function useAnnounce(message: string | undefined) {
   }, [message]);
 }
 
-export const webNoOutline = Platform.select<TextStyle>({
-  web: { outlineStyle: 'none' as TextStyle['outlineStyle'] },
-  default: {},
-});
+export const webNoOutline = webOutlineNone as TextStyle;
 
 export interface FieldButtonProps {
+  focusColor: string;
   accessibilityLabel: string;
   onPress: () => void;
   disabled?: boolean;
@@ -92,7 +93,7 @@ export interface FieldButtonProps {
   style?: StyleProp<ViewStyle>;
 }
 
-export function FieldButton({ accessibilityLabel, onPress, disabled, size, children, testID, style }: FieldButtonProps) {
+export function FieldButton({ accessibilityLabel, onPress, disabled, size, children, testID, style, focusColor }: FieldButtonProps) {
   return (
     <Pressable
       accessibilityRole="button"
@@ -101,12 +102,13 @@ export function FieldButton({ accessibilityLabel, onPress, disabled, size, child
       disabled={disabled}
       onPress={onPress}
       testID={testID}
-      style={({ pressed }) => [
+      style={(state) => [
         styles.fieldButton,
         { minWidth: size, minHeight: size },
-        pressed && styles.pressed,
+        state.pressed && styles.pressed,
         disabled && styles.disabled,
         style,
+        focusRingStyle(state, focusColor),
       ]}
     >
       {children}

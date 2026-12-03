@@ -1,9 +1,10 @@
 import { Platform, type ViewStyle } from 'react-native';
 import { TOUCH, type Palette, type SemanticColors } from '@msarinc/theme-core';
 import { useTheme } from '../BaseThemeProvider';
+import type { DisplayTone } from '../display/shared';
 
-/** Same values as the display components' BadgeTone, so a tone can be passed from one to the other. */
-export type FeedbackTone = 'neutral' | 'primary' | 'info' | 'success' | 'warning' | 'danger';
+/** The display components' BadgeTone under another name, so a tone can be passed from one to the other. */
+export type FeedbackTone = DisplayTone;
 
 /** Height of large actions, as Button size 'lg'. */
 export const LARGE_HIT_SIZE = TOUCH.primary;
@@ -21,6 +22,10 @@ export const webFixedFill = Platform.select<ViewStyle>({
 
 export const useNativeDriver = Platform.OS !== 'web';
 
+/** Names a Modal's role=dialog element on the web, where react-native-web passes unknown Modal props to it. */
+export const webModalLabel = (label: string | undefined) =>
+  Platform.OS === 'web' && label ? { 'aria-label': label } : {};
+
 export interface OverlayColors {
   background: string;
   surface: string;
@@ -32,6 +37,7 @@ export interface OverlayColors {
   onPrimary: string;
   danger: string;
   onDanger: string;
+  focus: string;
   tone: Record<FeedbackTone, string>;
 }
 
@@ -48,6 +54,7 @@ export function resolveOverlayColors(palette: Palette, semantic: SemanticColors)
     onPrimary: semantic.onPrimary,
     danger: p.danger,
     onDanger: semantic.onDanger,
+    focus: semantic.focus,
     tone: {
       neutral: p.textMuted,
       primary: p.primary,

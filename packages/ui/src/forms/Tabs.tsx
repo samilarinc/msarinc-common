@@ -1,6 +1,8 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { FONT_SIZES, RADIUS, SPACING } from '@msarinc/theme-core';
+import { focusRingStyle } from '../primitives/useFocusRing';
+import { useRovingGroup } from '../primitives/keyboard';
 import { a11yState, formStyles, useFormTheme } from './shared';
 
 export interface TabItem<T extends string> {
@@ -35,9 +37,18 @@ export function Tabs<T extends string>({
   minHitSize,
   style,
 }: TabsProps<T>) {
-  const { colors, minTouchSize } = useFormTheme(minHitSize);
+  const { colors, minTouchSize, focusColor } = useFormTheme(minHitSize);
+  const select = (index: number) => {
+    const next = tabs[index];
+    if (next && next.value !== value) onChange(next.value);
+  };
+  const roving = useRovingGroup({
+    count: tabs.length,
+    selectedIndex: tabs.findIndex((t) => t.value === value),
+    onSelect: select,
+  });
 
-  const items = tabs.map((tab) => {
+  const items = tabs.map((tab, index) => {
     const selected = tab.value === value;
     const hasBadge = tab.badge !== undefined;
     return (
@@ -46,15 +57,15 @@ export function Tabs<T extends string>({
         accessibilityRole="tab"
         accessibilityLabel={tab.accessibilityLabel ?? (hasBadge ? `${tab.label}, ${tab.badge}` : tab.label)}
         {...a11yState({ selected })}
-        onPress={() => {
-          if (!selected) onChange(tab.value);
-        }}
+        onPress={() => select(index)}
+        {...roving(index)}
         testID={tab.testID}
-        style={({ pressed }) => [
+        style={(state) => [
           styles.tab,
           { minHeight: minTouchSize, minWidth: minTouchSize },
           !scrollable && styles.tabFill,
-          pressed && formStyles.pressed,
+          state.pressed && formStyles.pressed,
+          focusRingStyle(state, focusColor),
         ]}
       >
         <View style={styles.tabContent}>
@@ -65,7 +76,14 @@ export function Tabs<T extends string>({
             {tab.label}
           </Text>
           {hasBadge ? (
-            <View style={[styles.badge, { backgroundColor: selected ? colors.primary : colors.border }]}>
+            <View
+              style={[
+                styles.badge,
+                selected
+                  ? { backgroundColor: colors.primary, borderColor: colors.primary }
+                  : { backgroundColor: colors.background, borderColor: colors.textMuted },
+              ]}
+            >
               <Text style={[styles.badgeText, { color: selected ? colors.onPrimary : colors.text }]}>{tab.badge}</Text>
             </View>
           ) : null}
@@ -114,6 +132,7 @@ const styles = StyleSheet.create({
     minWidth: 20,
     height: 20,
     borderRadius: RADIUS.pill,
+    borderWidth: 1,
     paddingHorizontal: 6,
     alignItems: 'center',
     justifyContent: 'center',

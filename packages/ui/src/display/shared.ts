@@ -23,7 +23,7 @@ export function useDisplayTheme(minHitSize?: number) {
   };
   const min = minHitSize ?? minTouchSize;
   const primary = minHitSize ?? min + (TOUCH.primary - TOUCH.min);
-  return { colors, tones, borderWidth, min, primary };
+  return { colors, tones, borderWidth, min, primary, focus: semantic.focus };
 }
 
 /** Adds alpha to a #rgb / #rrggbb colour; other formats give `fallback`. */

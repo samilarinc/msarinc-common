@@ -1,6 +1,7 @@
 import React, { type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { RADIUS, SPACING } from '@msarinc/theme-core';
+import { focusRingStyle } from '../primitives/useFocusRing';
 import { useDisplayTheme } from './shared';
 
 export interface EmptyStateAction {
@@ -20,7 +21,7 @@ export interface EmptyStateProps {
 }
 
 export default function EmptyState({ title, message, icon, action, minHitSize, style, testID }: EmptyStateProps) {
-  const { colors, tones, min } = useDisplayTheme(minHitSize);
+  const { colors, tones, min, focus } = useDisplayTheme(minHitSize);
   const { onPrimary } = tones;
 
   return (
@@ -37,9 +38,10 @@ export default function EmptyState({ title, message, icon, action, minHitSize, s
           accessibilityRole="button"
           accessibilityLabel={action.label}
           onPress={action.onPress}
-          style={({ pressed }) => [
+          style={(state) => [
             styles.action,
-            { minHeight: min, backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 },
+            { minHeight: min, backgroundColor: colors.primary, opacity: state.pressed ? 0.8 : 1 },
+            focusRingStyle(state, focus),
           ]}
         >
           <Text style={[styles.actionText, { color: onPrimary }]}>{action.label}</Text>

@@ -1,6 +1,8 @@
 import React, { type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { FONT_SIZES, RADIUS, SPACING } from '@msarinc/theme-core';
+import { focusRingStyle } from '../primitives/useFocusRing';
+import { useRovingGroup, webSpaceKey } from '../primitives/keyboard';
 import { a11yState, formStyles, useFormTheme } from './shared';
 
 export interface ChipOption<T extends string> {
@@ -45,7 +47,7 @@ export function ChipGroup<T extends string>(props: ChipGroupSingleProps<T>): Rea
 export function ChipGroup<T extends string>(props: ChipGroupMultiProps<T>): React.ReactElement;
 export function ChipGroup<T extends string>(props: ChipGroupProps<T>): React.ReactElement {
   const { options, accessibilityLabel, minHitSize, style } = props;
-  const { colors, minTouchSize } = useFormTheme(minHitSize);
+  const { colors, minTouchSize, focusColor } = useFormTheme(minHitSize);
   const swatchSize = Math.round(minTouchSize * 0.5);
 
   const isSelected = (v: T) => (props.mode === 'multi' ? props.value.includes(v) : props.value === v);
@@ -60,6 +62,17 @@ export function ChipGroup<T extends string>(props: ChipGroupProps<T>): React.Rea
     }
   };
 
+  const single = props.mode === 'single';
+  const roving = useRovingGroup({
+    count: options.length,
+    selectedIndex: single ? options.findIndex((o) => o.value === props.value) : -1,
+    isDisabled: (i) => !!options[i]?.disabled,
+    onSelect: (i) => {
+      const option = options[i];
+      if (option) toggle(option.value);
+    },
+  });
+
   return (
     <View
       accessibilityRole={props.mode === 'single' ? 'radiogroup' : undefined}
@@ -67,7 +80,7 @@ export function ChipGroup<T extends string>(props: ChipGroupProps<T>): React.Rea
       accessibilityLabel={accessibilityLabel}
       style={[styles.group, style]}
     >
-      {options.map((option) => {
+      {options.map((option, index) => {
         const selected = isSelected(option.value);
         const swatchOnly = option.content === undefined && option.color !== undefined;
         return (
@@ -78,8 +91,9 @@ export function ChipGroup<T extends string>(props: ChipGroupProps<T>): React.Rea
             {...a11yState({ checked: selected, disabled: option.disabled })}
             disabled={option.disabled}
             onPress={() => toggle(option.value)}
+            {...(single ? roving(index) : webSpaceKey(() => toggle(option.value), option.disabled))}
             testID={option.testID}
-            style={({ pressed }) => [
+            style={(state) => [
               styles.chip,
               {
                 minHeight: minTouchSize,
@@ -88,8 +102,9 @@ export function ChipGroup<T extends string>(props: ChipGroupProps<T>): React.Rea
                 backgroundColor: colors.surface,
               },
               swatchOnly && styles.swatchChip,
-              pressed && formStyles.pressed,
+              state.pressed && formStyles.pressed,
               option.disabled && formStyles.disabled,
+              focusRingStyle(state, focusColor),
             ]}
           >
             {option.content !== undefined ? (

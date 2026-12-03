@@ -1,6 +1,7 @@
 import React, { type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { SPACING } from '@msarinc/theme-core';
+import { focusRingStyle } from '../primitives/useFocusRing';
 import { useDisplayTheme } from './shared';
 
 export interface ScreenHeaderProps {
@@ -30,7 +31,7 @@ export default function ScreenHeader({
   style,
   testID,
 }: ScreenHeaderProps) {
-  const { colors, tones, borderWidth, primary } = useDisplayTheme(minHitSize);
+  const { colors, tones, borderWidth, primary, focus } = useDisplayTheme(minHitSize);
 
   return (
     <View
@@ -47,9 +48,10 @@ export default function ScreenHeader({
           accessibilityRole="button"
           accessibilityLabel={backLabel}
           onPress={onBack}
-          style={({ pressed }) => [
+          style={(state) => [
             styles.back,
-            { width: primary, height: primary, backgroundColor: pressed ? tones.surfaceAlt : 'transparent' },
+            { width: primary, height: primary, backgroundColor: state.pressed ? tones.surfaceAlt : 'transparent' },
+            focusRingStyle(state, focus),
           ]}
           testID={testID ? `${testID}-back` : undefined}
         >

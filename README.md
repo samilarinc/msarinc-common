@@ -108,7 +108,14 @@ While an extra theme is active, `theme` and `preference` report its base theme (
 `lights-out`), so `Record<ThemeName, ...>` lookups keep working. The real name is in
 `activeTheme` / `activePreference`, and `scheme` (`light` / `dark`) is what to use for the status
 bar. `semantic` adds `success`, `warning`, `info`, `focus`, `surfaceAlt`, `onPrimary` and
-`onDanger`; palettes without these get defaults from `resolveSemanticColors`.
+`onDanger`; palettes without these get defaults from `resolveSemanticColors`. A missing
+`onPrimary` / `onDanger` is `white` when that reaches 4.5:1 on the fill, otherwise black or white,
+whichever contrasts more (`readableTextColor` and `contrastRatio` from `@msarinc/theme-core`).
+In `night` every colour is pure red; text, muted text and `primary` reach WCAG AA (4.5:1) on all
+its surfaces and borders reach 3:1.
+
+`ThemeToggle` and `LanguageSelector` keep their 32px options unless `buttonSize` is given; pass
+`buttonSize={48}` where the toggle has to work with gloves.
 
 `ThemeProvider` also takes `storage` (any `ThemeStorageAdapter`, e.g. MMKV; a synchronous `get()`
 is read before the first render), `storageKey` (default `theme`) and `minTouchSize` (default 48).
@@ -132,6 +139,11 @@ or an element from any icon set.
 `react-dom` (`ThemeProvider`, `ThemeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`), so
 apps without those packages can use the rest. Use `BaseThemeProvider` there; it keeps the
 preference in memory unless `storage` is given. Both entries share one theme context.
+
+`lucide-react-native`, `@react-native-async-storage/async-storage` and `react-dom` are optional
+peer dependencies, so npm 7+ no longer installs them on its own. An app that imports the main
+`@msarinc/ui` entry must list `lucide-react-native` and `@react-native-async-storage/async-storage`
+in its own `dependencies` (and `react-dom` when it runs on the web).
 
 ### Localization
 
@@ -181,6 +193,10 @@ client ids from `EXPO_PUBLIC_GOOGLE_*`. Wrap the app in `AuthProvider` and use `
 - Every touch target is at least 48px. Lower it per component with `minHitSize`.
 - Labels double as accessibility labels, and roles and states (`switch`, `checkbox`, `radio`,
   `tab`) are set on native and web. Errors are announced through a live region.
+- On the web, Space toggles checkboxes and switches; radio groups (`ChoiceList`,
+  `SegmentedControl`, single `ChipGroup`) and `Tabs` are a single Tab stop whose options are
+  chosen with the arrow keys, Home and End. Keyboard focus draws a ring in `semantic.focus`.
+- The focusable input of a text field is the full `minTouchSize` high, border included.
 - `NumberField` accepts both `,` and `.` as the decimal separator and shows the one used by
   `locale`. `DateTimeField` parses typed text: `tr-TR` uses `dd.MM.yyyy HH:mm`, a leading
   four-digit year is always read as ISO, and `mode` can be `date`, `time` or `datetime`.
@@ -215,7 +231,8 @@ and buttons are at least 48px high (`minHitSize` per component, or `minTouchSize
 ```
 
 `DataTable` is a virtualised `FlatList` that scrolls sideways when the columns' `minWidth`s do not
-fit and turns into stacked cards below `compactBreakpoint` (640). `Section` uppercases its title
+fit and turns into stacked cards below `compactBreakpoint` (640). On the web the wide layout carries
+`table`, `row`, `columnheader` (with `aria-sort`) and `cell` roles. `Section` uppercases its title
 with `toLocaleUpperCase(locale)`. `ScreenHeader` has no navigation or safe-area dependency; wire
 `onBack` and insets in the app.
 
@@ -223,8 +240,10 @@ with `toLocaleUpperCase(locale)`. `ScreenHeader` has no navigation or safe-area 
 out of the printout, `PrintOnly` content appears only there, and `PRINT_PAGE_STYLE` sets A4 margins
 and a white page.
 
-`AboutScreen` also accepts `header`, `footer` (e.g. the version), `scrollEnabled`, and per section
-`items` (selectable rows such as data sources and licences) and `footnote`; `profile` is optional.
+`AboutScreen` also accepts `header`, `footer` (e.g. the version), `scrollEnabled`, `contentStyle`,
+and per section `footnote` and two kinds of entries: `links` are URL pill buttons side by side,
+`items` are stacked title/subtitle rows (selectable text, e.g. a data source with its licence) that
+can take an `onPress`. `profile` is optional.
 
 ### Overlays and feedback
 

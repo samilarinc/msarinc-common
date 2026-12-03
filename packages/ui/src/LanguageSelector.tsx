@@ -16,6 +16,8 @@ export interface LanguageSelectorProps {
   compact?: boolean;
   /** Width in px below which compact is used automatically. Default: 640. */
   breakpoint?: number;
+  /** Height of each option, e.g. minTouchSize (48) for gloved use. Default: 32 (36 when compact). */
+  buttonSize?: number;
 }
 
 export default function LanguageSelector({
@@ -24,7 +26,9 @@ export default function LanguageSelector({
   onChange,
   compact,
   breakpoint = 640,
+  buttonSize,
 }: LanguageSelectorProps) {
+  const sized = buttonSize ? { minWidth: buttonSize, height: buttonSize, borderRadius: buttonSize / 2 } : undefined;
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const isCompact = compact ?? width < breakpoint;
@@ -41,7 +45,7 @@ export default function LanguageSelector({
       <TouchableOpacity
         accessibilityLabel={`Language: ${current.label}. Tap to switch to ${next.label}`}
         onPress={() => onChange(next.code)}
-        style={[styles.compactButton, { backgroundColor: colors.surface, borderColor: colors.border }]}
+        style={[styles.compactButton, { backgroundColor: colors.surface, borderColor: colors.border }, sized]}
       >
         <Text style={[styles.code, { color: colors.text }]}>{current.code.toUpperCase()}</Text>
       </TouchableOpacity>
@@ -57,7 +61,7 @@ export default function LanguageSelector({
             key={lang.code}
             accessibilityLabel={lang.label}
             onPress={() => onChange(lang.code)}
-            style={[styles.button, active && { backgroundColor: colors.background }]}
+            style={[styles.button, sized, active && { backgroundColor: colors.background }]}
           >
             <Text style={[styles.code, { color: active ? colors.primary : colors.textMuted }]}>
               {lang.code.toUpperCase()}

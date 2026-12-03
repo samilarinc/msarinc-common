@@ -1,6 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { RADIUS, SPACING } from '@msarinc/theme-core';
+import { focusRingStyle } from '../primitives/useFocusRing';
+import { webSpaceKey } from '../primitives/keyboard';
 import { a11yState, CheckGlyph, formStyles, useFormTheme } from './shared';
 
 export interface CheckboxProps {
@@ -18,7 +20,8 @@ export interface CheckboxProps {
 const BOX = 24;
 
 export function Checkbox({ checked, onChange, label, description, disabled = false, minHitSize, style, testID }: CheckboxProps) {
-  const { colors, minTouchSize } = useFormTheme(minHitSize);
+  const { colors, minTouchSize, focusColor } = useFormTheme(minHitSize);
+  const toggle = () => onChange(!checked);
   return (
     <Pressable
       accessibilityRole="checkbox"
@@ -26,14 +29,16 @@ export function Checkbox({ checked, onChange, label, description, disabled = fal
       accessibilityHint={description}
       {...a11yState({ checked, disabled })}
       disabled={disabled}
-      onPress={() => onChange(!checked)}
+      onPress={toggle}
+      {...webSpaceKey(toggle, disabled)}
       testID={testID}
-      style={({ pressed }) => [
+      style={(state) => [
         styles.row,
         { minHeight: minTouchSize },
-        pressed && formStyles.pressed,
+        state.pressed && formStyles.pressed,
         disabled && formStyles.disabled,
         style,
+        focusRingStyle(state, focusColor),
       ]}
     >
       <View

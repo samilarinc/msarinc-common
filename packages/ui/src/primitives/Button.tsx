@@ -103,8 +103,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: SPACING.sm,
     borderRadius: RADIUS.sm,
+    flexShrink: 1,
+    maxWidth: '100%',
   },
   fullWidth: { alignSelf: 'stretch' },
   disabled: { opacity: 0.45 },
-  label: { fontWeight: '600', textAlign: 'center' },
+  label: { fontWeight: '600', textAlign: 'center', flexShrink: 1 },
 });

@@ -60,7 +60,7 @@ export function NumberField({
   containerStyle,
   testID,
 }: NumberFieldProps) {
-  const { colors, minTouchSize } = useFormTheme(minHitSize);
+  const { colors, minTouchSize, focusColor } = useFormTheme(minHitSize);
   const [text, setText] = useState(() => formatNumber(value, decimals, locale));
   const [focused, setFocused] = useState(false);
 
@@ -131,6 +131,7 @@ export function NumberField({
       leading={
         showSteppers ? (
           <FieldButton
+            focusColor={focusColor}
             accessibilityLabel={decrementLabel}
             onPress={() => stepBy(-1)}
             disabled={disabled || (min !== undefined && current !== null && current <= min)}
@@ -146,6 +147,7 @@ export function NumberField({
           {unit ? <Text style={[styles.unit, { color: colors.textMuted }]}>{unit}</Text> : null}
           {showSteppers ? (
             <FieldButton
+              focusColor={focusColor}
               accessibilityLabel={incrementLabel}
               onPress={() => stepBy(1)}
               disabled={disabled || (max !== undefined && current !== null && current >= max)}

@@ -77,7 +77,7 @@ export function ProgressBar({ value, accessibilityLabel, tone = 'primary', heigh
       aria-valuenow={indeterminate ? undefined : percent}
       aria-busy={indeterminate || clamped < 1}
       onLayout={(e) => setTrackWidth(e.nativeEvent.layout.width)}
-      style={[styles.track, { height, borderRadius: height / 2, backgroundColor: colors.border }, style]}
+      style={[styles.track, { height, borderRadius: height / 2, backgroundColor: colors.surfaceAlt, borderColor: colors.textMuted, borderWidth: StyleSheet.hairlineWidth }, style]}
     >
       {indeterminate ? (
         <Animated.View

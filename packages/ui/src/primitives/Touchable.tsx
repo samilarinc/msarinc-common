@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, View, type AccessibilityState, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import { useTheme } from '../BaseThemeProvider';
 import { useFocusRing } from './useFocusRing';
 
@@ -10,6 +10,17 @@ export interface TouchableProps extends PressableProps {
   pressedOpacity?: number;
 }
 
+// react-native-web 0.21 ignores accessibilityState; disabled reaches the DOM through Pressable itself.
+function webAria(state: AccessibilityState, role: string | undefined) {
+  if (Platform.OS !== 'web') return {};
+  const aria: Record<string, boolean> = {};
+  if (state.busy !== undefined) aria['aria-busy'] = state.busy;
+  if (state.expanded !== undefined) aria['aria-expanded'] = state.expanded;
+  if (typeof state.checked === 'boolean') aria['aria-checked'] = state.checked;
+  if (state.selected !== undefined) aria[role === 'button' ? 'aria-pressed' : 'aria-selected'] = state.selected;
+  return aria;
+}
+
 /** Pressable with a guaranteed visible touch target, pressed feedback and a web keyboard focus ring. */
 export const Touchable = React.forwardRef<View, TouchableProps>(function Touchable(
   { minHitSize, pressedOpacity = 0.7, style, onFocus, onBlur, accessibilityRole = 'button', disabled, ...rest },
@@ -18,6 +29,7 @@ export const Touchable = React.forwardRef<View, TouchableProps>(function Touchab
   const { minTouchSize, semantic } = useTheme();
   const size = minHitSize ?? minTouchSize;
   const { handlers, ringStyle } = useFocusRing(semantic.focus);
+  const accessibilityState = { disabled: !!disabled, ...rest.accessibilityState };
 
   return (
     <Pressable
@@ -25,7 +37,8 @@ export const Touchable = React.forwardRef<View, TouchableProps>(function Touchab
       accessibilityRole={accessibilityRole}
       disabled={disabled}
       {...rest}
-      accessibilityState={{ disabled: !!disabled, ...rest.accessibilityState }}
+      accessibilityState={accessibilityState}
+      {...webAria(accessibilityState, accessibilityRole ?? undefined)}
       onFocus={(e) => {
         handlers.onFocus?.();
         onFocus?.(e);

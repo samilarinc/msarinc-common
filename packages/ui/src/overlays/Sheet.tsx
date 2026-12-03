@@ -5,7 +5,6 @@ import {
   KeyboardAvoidingView,
   Modal,
   Platform,
-  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -15,7 +14,7 @@ import {
 import { FONT_SIZES, RADIUS, SPACING } from '@msarinc/theme-core';
 import { SHADOW } from '../createBaseStyles';
 import OverlayButton from './OverlayButton';
-import { BACKDROP_COLOR, NARROW_BREAKPOINT, useNativeDriver, useOverlayTheme, webFixedFill } from './shared';
+import { BACKDROP_COLOR, NARROW_BREAKPOINT, useNativeDriver, useOverlayTheme, webFixedFill, webModalLabel } from './shared';
 
 export interface SheetProps {
   visible: boolean;
@@ -106,12 +105,15 @@ export default function Sheet({
       onRequestClose={onRequestClose}
       statusBarTranslucent
       supportedOrientations={[...ORIENTATIONS]}
+      {...webModalLabel(title)}
     >
       <View style={styles.root}>
         <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: BACKDROP_COLOR, opacity: progress }]}>
-          <Pressable
+          {/* A responder View, not a Pressable: the web focus trap would give a focusable backdrop the initial focus. */}
+          <View
             style={StyleSheet.absoluteFill}
-            onPress={onRequestClose}
+            onStartShouldSetResponder={() => true}
+            onResponderRelease={onRequestClose}
             accessible={false}
             importantForAccessibility="no"
           />

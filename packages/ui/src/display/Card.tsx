@@ -1,14 +1,15 @@
 import React, { type ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { RADIUS, SPACING } from '@msarinc/theme-core';
+import { focusRingStyle } from '../primitives/useFocusRing';
 import { useDisplayTheme } from './shared';
 
 export interface CardProps {
   children: ReactNode;
   onPress?: () => void;
   onLongPress?: () => void;
-  /** 'danger' and 'warning' draw a colored border with a thicker leading edge. Default: 'default'. */
-  tone?: 'default' | 'danger' | 'warning';
+  /** 'danger' and 'warning' draw a colored border with a thicker leading edge; 'neutral' is the same as 'default'. Default: 'default'. */
+  tone?: 'default' | 'neutral' | 'danger' | 'warning';
   disabled?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -27,12 +28,13 @@ export default function Card({
   style,
   testID,
 }: CardProps) {
-  const { colors, tones, borderWidth } = useDisplayTheme();
-  const borderColor = tone === 'default' ? colors.border : tones[tone];
+  const { colors, tones, borderWidth, focus } = useDisplayTheme();
+  const plain = tone === 'default' || tone === 'neutral';
+  const borderColor = plain ? colors.border : tones[tone];
   const base = [
     styles.card,
     { backgroundColor: colors.surface, borderColor, borderWidth },
-    tone !== 'default' && { borderLeftWidth: borderWidth + 3 },
+    !plain && { borderLeftWidth: borderWidth + 3 },
     disabled && styles.disabled,
   ];
 
@@ -53,7 +55,12 @@ export default function Card({
       disabled={disabled}
       onPress={onPress}
       onLongPress={onLongPress}
-      style={({ pressed }) => [...base, pressed && !disabled && { backgroundColor: tones.surfaceAlt }, style]}
+      style={(state) => [
+        ...base,
+        state.pressed && !disabled && { backgroundColor: tones.surfaceAlt },
+        style,
+        focusRingStyle(state, focus),
+      ]}
       testID={testID}
     >
       {children}

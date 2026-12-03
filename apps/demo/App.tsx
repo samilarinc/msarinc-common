@@ -83,9 +83,11 @@ function Demo() {
             value={i18n.language}
             languages={LANGUAGES}
             onChange={(code) => i18n.changeLanguage(code)}
+            buttonSize={48}
           />
           <ThemeToggle
             includeSystem
+            buttonSize={48}
             labels={{
               system: tc('theme.system'),
               light: tc('theme.light'),
