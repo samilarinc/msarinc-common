@@ -21,3 +21,12 @@ export const FONT_SIZES = {
   xlarge: 24,
   xxlarge: 32,
 } as const;
+
+/** Minimum touch targets in px: 48 for gloved hands (Android 48dp), 56 for primary actions. */
+export const TOUCH = {
+  min: 48,
+  primary: 56,
+  gap: 8,
+} as const;
+
+export const DEFAULT_MIN_TOUCH_SIZE = 48;
