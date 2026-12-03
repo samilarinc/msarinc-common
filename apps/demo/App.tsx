@@ -2,7 +2,8 @@ import { View, Text, StyleSheet, SafeAreaView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 import { Mail, GitBranch } from 'lucide-react-native';
-import { ThemeProvider, ThemeToggle, LanguageSelector, AboutScreen, useTheme } from '@msarinc/ui';
+import { ThemeProvider, ThemeToggle, LanguageSelector, AboutScreen, useTheme, OverlayProvider } from '@msarinc/ui';
+import { OverlaysDemo } from './src/demos/OverlaysDemo';
 import './src/i18n';
 
 const LANGUAGES = [
@@ -38,6 +39,7 @@ function Demo() {
         </View>
       </View>
       <Text style={[styles.subtitle, { color: colors.textMuted }]}>{t('subtitle')}</Text>
+      <OverlaysDemo />
 
       <AboutScreen
         profile={{
@@ -64,7 +66,9 @@ function Demo() {
 export default function App() {
   return (
     <ThemeProvider defaultTheme="system" waitUntilHydrated>
-      <Demo />
+      <OverlayProvider>
+        <Demo />
+      </OverlayProvider>
     </ThemeProvider>
   );
 }
