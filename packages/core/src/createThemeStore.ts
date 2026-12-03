@@ -1,36 +1,39 @@
 import { ThemePreference, isThemePreference } from './palettes';
 
-export interface ThemeStorageAdapter {
-  get(): ThemePreference | null | Promise<ThemePreference | null>;
-  set(preference: ThemePreference): void | Promise<void>;
+export interface ThemeStorageAdapter<P extends string = ThemePreference> {
+  get(): P | null | Promise<P | null>;
+  set(preference: P): void | Promise<void>;
 }
 
-export interface ThemeStoreOptions {
-  storage: ThemeStorageAdapter;
-  defaultPreference?: ThemePreference;
-  onChange: (preference: ThemePreference) => void;
+export interface ThemeStoreOptions<P extends string = ThemePreference> {
+  storage: ThemeStorageAdapter<P>;
+  defaultPreference?: P;
+  onChange: (preference: P) => void;
+  /** Decides which stored values are kept on hydrate. Default: isThemePreference. */
+  isValid?: (value: unknown) => value is P;
 }
 
-export interface ThemeStore {
-  getPreference(): ThemePreference;
-  setPreference(preference: ThemePreference): void | Promise<void>;
+export interface ThemeStore<P extends string = ThemePreference> {
+  getPreference(): P;
+  setPreference(preference: P): void | Promise<void>;
   hydrate(): void | Promise<void>;
 }
 
 // The store only knows the preference: turning 'system' into a concrete theme needs the
 // device's color scheme, which is the UI layer's job (see resolveTheme).
-export function createThemeStore(options: ThemeStoreOptions): ThemeStore {
+export function createThemeStore<P extends string = ThemePreference>(options: ThemeStoreOptions<P>): ThemeStore<P> {
   const { storage, onChange } = options;
-  let current: ThemePreference = options.defaultPreference ?? 'light';
+  const isValid = options.isValid ?? (isThemePreference as (value: unknown) => value is P);
+  let current: P = options.defaultPreference ?? ('light' as P);
 
   const apply = (saved: unknown) => {
-    if (isThemePreference(saved)) {
+    if (isValid(saved)) {
       current = saved;
       onChange(current);
     }
   };
 
-  const setPreference = (preference: ThemePreference) => {
+  const setPreference = (preference: P) => {
     current = preference;
     onChange(current);
     return storage.set(preference);

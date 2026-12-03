@@ -4,7 +4,9 @@
     "light": "Aydınlık",
     "dark": "Karanlık",
     "lights_out": "Işıklar Kapalı",
-    "accessibility_label": "Tema: {{current}}. Değiştirmek için dokun, sıradaki: {{next}}"
+    "accessibility_label": "Tema: {{current}}. Değiştirmek için dokun, sıradaki: {{next}}",
+    "high_contrast": "Yüksek Kontrast",
+    "night": "Gece"
   },
   "common": {
     "loading": "Yükleniyor...",
@@ -12,6 +14,58 @@
     "retry": "Tekrar dene",
     "cancel": "İptal",
     "save": "Kaydet",
-    "close": "Kapat"
+    "close": "Kapat",
+    "ok": "Tamam",
+    "confirm": "Onayla",
+    "delete": "Sil",
+    "edit": "Düzenle",
+    "add": "Ekle",
+    "back": "Geri",
+    "next": "İleri",
+    "done": "Bitti",
+    "search": "Ara",
+    "clear": "Temizle",
+    "select": "Seç",
+    "none": "Yok",
+    "yes": "Evet",
+    "no": "Hayır",
+    "refresh": "Yenile",
+    "print": "Yazdır",
+    "export": "Dışa aktar",
+    "share": "Paylaş",
+    "more": "Daha fazla",
+    "dismiss": "Kapat",
+    "now": "Şimdi",
+    "today": "Bugün",
+    "required": "Zorunlu",
+    "optional": "İsteğe bağlı"
+  },
+  "language": {
+    "system": "Sistem dili",
+    "tr": "Türkçe",
+    "en": "English"
+  },
+  "form": {
+    "required_field": "Bu alan zorunlu",
+    "invalid_number": "Geçerli bir sayı girin",
+    "invalid_date": "Geçerli bir tarih girin",
+    "date_hint": "Biçim: {{format}}"
+  },
+  "dialog": {
+    "confirm_title": "Emin misiniz?",
+    "discard_changes": "Kaydedilmemiş değişiklikler silinsin mi?"
+  },
+  "table": {
+    "empty": "Kayıt yok",
+    "sort_by": "{{column}} sütununa göre sırala",
+    "sorted_ascending": "Artan sırada",
+    "sorted_descending": "Azalan sırada",
+    "rows_one": "{{count}} satır",
+    "rows_other": "{{count}} satır"
+  },
+  "status": {
+    "offline": "Çevrimdışı",
+    "saved": "Kaydedildi",
+    "saving": "Kaydediliyor..."
   }
 }

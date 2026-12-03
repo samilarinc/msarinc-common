@@ -1,8 +1,19 @@
+import { useState, type ReactNode } from 'react';
 import { View, Text, StyleSheet, SafeAreaView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
-import { Mail, GitBranch } from 'lucide-react-native';
-import { ThemeProvider, ThemeToggle, LanguageSelector, AboutScreen, useTheme } from '@msarinc/ui';
+import { Mail, GitBranch, Contrast, MoonStar } from 'lucide-react-native';
+import {
+  ThemeProvider,
+  ThemeToggle,
+  LanguageSelector,
+  AboutScreen,
+  Button,
+  EXTRA_THEMES,
+  SPACING,
+  useTheme,
+} from '@msarinc/ui';
+import { ThemeFoundationDemo } from './src/demos/ThemeFoundationDemo';
 import './src/i18n';
 
 const LANGUAGES = [
@@ -10,14 +21,46 @@ const LANGUAGES = [
   { code: 'en', label: 'English' },
 ];
 
+function About() {
+  const { t } = useTranslation();
+  return (
+    <AboutScreen
+      profile={{
+        avatar: { uri: 'https://picsum.photos/200' },
+        name: 'msarinc-common',
+        role: t('role'),
+        contacts: [
+          { icon: Mail, label: 'msarinc@gmail.com', url: 'mailto:msarinc@gmail.com' },
+          { icon: GitBranch, label: 'github.com/samilarinc', url: 'https://github.com/samilarinc' },
+        ],
+      }}
+      sections={[
+        { title: t('aboutTitle'), text: t('aboutText') },
+        {
+          title: t('updatesTitle'),
+          updates: [{ date: '2026-08-17', bullets: ['Added the first demo screen.'] }],
+        },
+      ]}
+    />
+  );
+}
+
+// One entry per demo screen; each component group adds its own line here.
+const DEMOS: { key: string; title: string; render: () => ReactNode }[] = [
+  { key: 'about', title: 'About', render: () => <About /> },
+  { key: 'theme', title: 'Theme', render: () => <ThemeFoundationDemo /> },
+];
+
 function Demo() {
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const { t, i18n } = useTranslation();
   const { t: tc } = useTranslation('common');
+  const [demo, setDemo] = useState(DEMOS[0].key);
+  const current = DEMOS.find((d) => d.key === demo) ?? DEMOS[0];
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <StatusBar style="auto" />
+      <StatusBar style={scheme === 'light' ? 'dark' : 'light'} />
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.text }]}>{t('title')}</Text>
         <View style={styles.headerActions}>
@@ -34,36 +77,32 @@ function Demo() {
               dark: tc('theme.dark'),
               lightsOut: tc('theme.lights_out'),
             }}
+            extraOptions={[
+              { name: 'high-contrast', label: tc('theme.high_contrast'), Icon: Contrast },
+              { name: 'night', label: tc('theme.night'), Icon: MoonStar },
+            ]}
           />
         </View>
       </View>
       <Text style={[styles.subtitle, { color: colors.textMuted }]}>{t('subtitle')}</Text>
-
-      <AboutScreen
-        profile={{
-          avatar: { uri: 'https://picsum.photos/200' },
-          name: 'msarinc-common',
-          role: t('role'),
-          contacts: [
-            { icon: Mail, label: 'msarinc@gmail.com', url: 'mailto:msarinc@gmail.com' },
-            { icon: GitBranch, label: 'github.com/samilarinc', url: 'https://github.com/samilarinc' },
-          ],
-        }}
-        sections={[
-          { title: t('aboutTitle'), text: t('aboutText') },
-          {
-            title: t('updatesTitle'),
-            updates: [{ date: '2026-08-17', bullets: ['Added the first demo screen.'] }],
-          },
-        ]}
-      />
+      <View style={styles.tabs}>
+        {DEMOS.map((d) => (
+          <Button
+            key={d.key}
+            label={d.title}
+            kind={d.key === demo ? 'primary' : 'ghost'}
+            onPress={() => setDemo(d.key)}
+          />
+        ))}
+      </View>
+      <View style={styles.body}>{current.render()}</View>
     </SafeAreaView>
   );
 }
 
 export default function App() {
   return (
-    <ThemeProvider defaultTheme="system" waitUntilHydrated>
+    <ThemeProvider defaultTheme="system" extraThemes={EXTRA_THEMES} waitUntilHydrated>
       <Demo />
     </ThemeProvider>
   );
@@ -81,4 +120,6 @@ const styles = StyleSheet.create({
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   title: { fontSize: 18, fontWeight: '700' },
   subtitle: { fontSize: 13, paddingHorizontal: 20, marginTop: 4, marginBottom: 12 },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs, paddingHorizontal: SPACING.md },
+  body: { flex: 1 },
 });

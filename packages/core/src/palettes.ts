@@ -18,6 +18,15 @@ export type Palette = {
   header: string;
   danger: string;
   white: string;
+  // Optional so existing palette literals keep compiling; read them through resolveSemanticColors.
+  surfaceAlt?: string;
+  onPrimary?: string;
+  onDanger?: string;
+  success?: string;
+  warning?: string;
+  info?: string;
+  /** Keyboard focus ring. */
+  focus?: string;
 };
 
 // The primary brand color is the same in every theme.
