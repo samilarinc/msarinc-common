@@ -4,7 +4,9 @@
     "light": "Light",
     "dark": "Dark",
     "lights_out": "Lights Out",
-    "accessibility_label": "Theme: {{current}}. Tap to switch, next: {{next}}"
+    "accessibility_label": "Theme: {{current}}. Tap to switch, next: {{next}}",
+    "high_contrast": "High Contrast",
+    "night": "Night"
   },
   "common": {
     "loading": "Loading...",
@@ -12,6 +14,58 @@
     "retry": "Retry",
     "cancel": "Cancel",
     "save": "Save",
-    "close": "Close"
+    "close": "Close",
+    "ok": "OK",
+    "confirm": "Confirm",
+    "delete": "Delete",
+    "edit": "Edit",
+    "add": "Add",
+    "back": "Back",
+    "next": "Next",
+    "done": "Done",
+    "search": "Search",
+    "clear": "Clear",
+    "select": "Select",
+    "none": "None",
+    "yes": "Yes",
+    "no": "No",
+    "refresh": "Refresh",
+    "print": "Print",
+    "export": "Export",
+    "share": "Share",
+    "more": "More",
+    "dismiss": "Dismiss",
+    "now": "Now",
+    "today": "Today",
+    "required": "Required",
+    "optional": "Optional"
+  },
+  "language": {
+    "system": "System language",
+    "tr": "Türkçe",
+    "en": "English"
+  },
+  "form": {
+    "required_field": "This field is required",
+    "invalid_number": "Enter a valid number",
+    "invalid_date": "Enter a valid date",
+    "date_hint": "Format: {{format}}"
+  },
+  "dialog": {
+    "confirm_title": "Are you sure?",
+    "discard_changes": "Discard unsaved changes?"
+  },
+  "table": {
+    "empty": "No records",
+    "sort_by": "Sort by {{column}}",
+    "sorted_ascending": "Sorted ascending",
+    "sorted_descending": "Sorted descending",
+    "rows_one": "{{count}} row",
+    "rows_other": "{{count}} rows"
+  },
+  "status": {
+    "offline": "Offline",
+    "saved": "Saved",
+    "saving": "Saving..."
   }
 }
