@@ -1,4 +1,5 @@
 import type { Palette, ThemeName } from './palettes';
+import { readableTextColor } from './contrast';
 
 /** An opt-in theme on top of a built-in one: `base` drives the light/dark scheme and status colours. */
 export type ThemeDefinition = {
@@ -35,23 +36,25 @@ export const HIGH_CONTRAST_PALETTE: Palette = {
 
 // Red channel only (no green or blue light) so dark-adapted eyes stay adapted. Even `white` is red,
 // and filled controls carry black text because red on red cannot reach a readable contrast.
+// Pure red tops out at 5.25:1 on black, so text, textMuted and primary all sit near the top to pass
+// WCAG AA (4.5:1) on every surface; borders reach the 3:1 non-text minimum.
 export const NIGHT_RED_PALETTE: Palette = {
   background: '#000000',
-  text: '#e60000',
-  textMuted: '#b80000',
-  primary: '#cc0000',
-  primaryHover: '#a30000',
+  text: '#ff0000',
+  textMuted: '#f00000',
+  primary: '#f00000',
+  primaryHover: '#cc0000',
   surface: '#0d0000',
-  border: '#5c0000',
+  border: '#bc0000',
   header: 'rgba(0, 0, 0, 0.9)',
   danger: '#ff0000',
   white: '#ff0000',
   surfaceAlt: '#1a0000',
   onPrimary: '#000000',
   onDanger: '#000000',
-  success: '#cc0000',
-  warning: '#e60000',
-  info: '#b80000',
+  success: '#f00000',
+  warning: '#ff0000',
+  info: '#f00000',
   focus: '#ff0000',
 };
 
@@ -67,13 +70,16 @@ const STATUS_DEFAULTS = {
   dark: { success: '#66bb6a', warning: '#ffb74d', info: '#64b5f6' },
 } as const;
 
-/** Fills the optional palette colours that a palette leaves out. */
+/**
+ * Fills the optional palette colours that a palette leaves out. A missing onPrimary/onDanger is `white`
+ * when that is readable (4.5:1) on the fill, else black or white, whichever contrasts more.
+ */
 export function resolveSemanticColors(p: Palette, base: ThemeName): SemanticColors {
   const status = STATUS_DEFAULTS[base === 'light' ? 'light' : 'dark'];
   return {
     surfaceAlt: p.surfaceAlt ?? p.background,
-    onPrimary: p.onPrimary ?? p.white,
-    onDanger: p.onDanger ?? p.white,
+    onPrimary: p.onPrimary ?? readableTextColor(p.primary, p.white),
+    onDanger: p.onDanger ?? readableTextColor(p.danger, p.white),
     success: p.success ?? status.success,
     warning: p.warning ?? status.warning,
     info: p.info ?? status.info,
