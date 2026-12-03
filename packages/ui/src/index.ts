@@ -18,3 +18,4 @@ export { createBaseStyles, paletteToBaseStyleColors, SHADOW } from './createBase
 export type { BaseStyleColors, BaseStyles } from './createBaseStyles';
 export { SPACING, RADIUS, FONT_SIZES } from '@msarinc/theme-core';
 export * from './display';
+export type { AboutSectionItem } from './AboutScreen';
