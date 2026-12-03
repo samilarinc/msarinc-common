@@ -8,7 +8,7 @@ native and on the web through `react-native-web`, so there is no separate DOM pa
 | Package | Path | Contents |
 | --- | --- | --- |
 | `@msarinc/theme-core` | `packages/core` | Palettes (`light`, `dark`, `lights-out`, opt-in `high-contrast` and `night`), design tokens (`SPACING`, `RADIUS`, `FONT_SIZES`, `TOUCH`) and a storage-agnostic theme store. No React dependency. |
-| `@msarinc/ui` | `packages/ui` | `ThemeProvider`, `BaseThemeProvider`, `ThemeToggle`, `Touchable`, `Button`, `IconButton`, `LanguageSelector`, `FontSizeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen` and a base style kit (`createBaseStyles`). |
+| `@msarinc/ui` | `packages/ui` | `ThemeProvider`, `BaseThemeProvider`, `ThemeToggle`, `Touchable`, `Button`, `IconButton`, `LanguageSelector`, `FontSizeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`, a base style kit (`createBaseStyles`) and form controls. |
 | `@msarinc/i18n-common` | `packages/i18n` | Translation strings shared by every app (`tr`, `en`), exported as plain resources. |
 | `@msarinc/firebase` | `packages/firebase` | Firebase setup, Google sign-in (`AuthProvider`, `useAuth`) and Firestore helpers. |
 | `@msarinc/supabase` | `packages/supabase` | Supabase Storage helpers (`uploadImage`, `deleteImage`). |
@@ -163,6 +163,31 @@ initFirebase(loadFirebaseConfigFromEnv());
 The config is read from the app's `EXPO_PUBLIC_FIREBASE_*` environment variables, and the Google
 client ids from `EXPO_PUBLIC_GOOGLE_*`. Wrap the app in `AuthProvider` and use `useAuth()` for
 `user`, `signInWithGoogle` and `signOutUser`.
+
+### Form controls
+
+`@msarinc/ui` has themed form controls that need no extra native module or icon package:
+`TextField`, `SearchField`, `NumberField`, `DateTimeField`, `Switch`, `SwitchRow`, `Checkbox`,
+`ChoiceList`, `SegmentedControl`, `Tabs` and `ChipGroup`.
+
+```tsx
+<NumberField label={t('spacing')} value={spacing} onChange={setSpacing} min={5} step={5} unit="m"
+  locale="tr-TR" invalidLabel={t('invalidNumber')} />
+<DateTimeField label={t('start')} value={start} onChange={setStart} locale="tr-TR"
+  nowLabel={t('now')} invalidLabel={t('invalidDate')} />
+<ChipGroup mode="multi" value={statuses} onChange={setStatuses} options={statusOptions} />
+```
+
+- Every touch target is at least 48px. Lower it per component with `minHitSize`.
+- Labels double as accessibility labels, and roles and states (`switch`, `checkbox`, `radio`,
+  `tab`) are set on native and web. Errors are announced through a live region.
+- `NumberField` accepts both `,` and `.` as the decimal separator and shows the one used by
+  `locale`. `DateTimeField` parses typed text: `tr-TR` uses `dd.MM.yyyy HH:mm`, a leading
+  four-digit year is always read as ISO, and `mode` can be `date`, `time` or `datetime`.
+- `Switch` is drawn with Views rather than the RN `Switch`, so no white thumb appears in dark
+  themes. Inputs take their placeholder, selection and cursor colours from the palette.
+- `Tabs` renders only the tab bar; render the selected tab's content yourself.
+- The controls contain no text of their own; pass translated labels through props.
 
 ## Development
 

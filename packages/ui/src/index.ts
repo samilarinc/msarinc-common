@@ -23,3 +23,4 @@ export { EXTRA_THEMES, HIGH_CONTRAST_PALETTE, NIGHT_RED_PALETTE, resolveSemantic
 export type { ThemeDefinition, ExtraThemeName, SemanticColors, ThemeStorageAdapter } from '@msarinc/theme-core';
 export type { ThemeToggleExtraOption } from './ThemeToggle';
 export * from './primitives';
+export * from './forms';

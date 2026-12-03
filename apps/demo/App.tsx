@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { View, Text, StyleSheet, SafeAreaView } from 'react-native';
+import { View, Text, StyleSheet, SafeAreaView, ScrollView } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useTranslation } from 'react-i18next';
 import { Mail, GitBranch, Contrast, MoonStar } from 'lucide-react-native';
@@ -14,6 +14,7 @@ import {
   useTheme,
 } from '@msarinc/ui';
 import { ThemeFoundationDemo } from './src/demos/ThemeFoundationDemo';
+import { FormControlsDemo } from './src/demos/FormControlsDemo';
 import './src/i18n';
 
 const LANGUAGES = [
@@ -49,6 +50,15 @@ function About() {
 const DEMOS: { key: string; title: string; render: () => ReactNode }[] = [
   { key: 'about', title: 'About', render: () => <About /> },
   { key: 'theme', title: 'Theme', render: () => <ThemeFoundationDemo /> },
+  {
+    key: 'forms',
+    title: 'Forms',
+    render: () => (
+      <ScrollView>
+        <FormControlsDemo />
+      </ScrollView>
+    ),
+  },
 ];
 
 function Demo() {
