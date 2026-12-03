@@ -8,7 +8,7 @@ native and on the web through `react-native-web`, so there is no separate DOM pa
 | Package | Path | Contents |
 | --- | --- | --- |
 | `@msarinc/theme-core` | `packages/core` | Palettes (`light`, `dark`, `lights-out`, opt-in `high-contrast` and `night`), design tokens (`SPACING`, `RADIUS`, `FONT_SIZES`, `TOUCH`) and a storage-agnostic theme store. No React dependency. |
-| `@msarinc/ui` | `packages/ui` | `ThemeProvider`, `BaseThemeProvider`, `ThemeToggle`, `Touchable`, `Button`, `IconButton`, `LanguageSelector`, `FontSizeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`, a base style kit (`createBaseStyles`) and form controls. |
+| `@msarinc/ui` | `packages/ui` | `ThemeProvider`, `BaseThemeProvider`, `ThemeToggle`, `Touchable`, `Button`, `IconButton`, `LanguageSelector`, `FontSizeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`, a base style kit (`createBaseStyles`), form controls and data display components. |
 | `@msarinc/i18n-common` | `packages/i18n` | Translation strings shared by every app (`tr`, `en`), exported as plain resources. |
 | `@msarinc/firebase` | `packages/firebase` | Firebase setup, Google sign-in (`AuthProvider`, `useAuth`) and Firestore helpers. |
 | `@msarinc/supabase` | `packages/supabase` | Supabase Storage helpers (`uploadImage`, `deleteImage`). |
@@ -188,6 +188,43 @@ client ids from `EXPO_PUBLIC_GOOGLE_*`. Wrap the app in `AuthProvider` and use `
   themes. Inputs take their placeholder, selection and cursor colours from the palette.
 - `Tabs` renders only the tab bar; render the selected tab's content yourself.
 - The controls contain no text of their own; pass translated labels through props.
+
+### Data display
+
+`ListRow`, `Section`, `Card`, `Badge`, `EmptyState`, `ScreenHeader`, `DataTable`, `Timeline` and the
+print helpers. They take every text and icon through props (icons as `ReactNode`), and rows, headers
+and buttons are at least 48px high (`minHitSize` per component, or `minTouchSize` on the provider).
+
+```tsx
+<Section title={t('settings')} locale="tr">
+  <ListRow title={t('units')} value="UTM" chevron onPress={openUnits} />
+  <ListRow title={t('gnss')} value={<Badge label="3D" tone="success" dot size="sm" />} />
+</Section>
+
+<DataTable
+  data={sectors}
+  keyExtractor={(s) => s.id}
+  columns={[
+    { key: 'name', title: t('name'), flex: 2, sortValue: (s) => s.name },
+    { key: 'pod', title: 'POD', numeric: true, render: (s) => `${s.pod}%`, sortValue: (s) => s.pod },
+  ]}
+  sort={sort}
+  onSortChange={setSort}
+  labels={{ sortBy: (col) => t('sortBy', { col }), sortedAsc: t('asc'), sortedDesc: t('desc') }}
+/>
+```
+
+`DataTable` is a virtualised `FlatList` that scrolls sideways when the columns' `minWidth`s do not
+fit and turns into stacked cards below `compactBreakpoint` (640). `Section` uppercases its title
+with `toLocaleUpperCase(locale)`. `ScreenHeader` has no navigation or safe-area dependency; wire
+`onBack` and insets in the app.
+
+`printPage()` opens the browser's print dialog (no-op on native). Content inside `NoPrint` is left
+out of the printout, `PrintOnly` content appears only there, and `PRINT_PAGE_STYLE` sets A4 margins
+and a white page.
+
+`AboutScreen` also accepts `header`, `footer` (e.g. the version), `scrollEnabled`, and per section
+`items` (selectable rows such as data sources and licences) and `footnote`; `profile` is optional.
 
 ## Development
 

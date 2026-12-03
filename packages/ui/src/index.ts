@@ -24,3 +24,5 @@ export type { ThemeDefinition, ExtraThemeName, SemanticColors, ThemeStorageAdapt
 export type { ThemeToggleExtraOption } from './ThemeToggle';
 export * from './primitives';
 export * from './forms';
+export * from './display';
+export type { AboutSectionItem } from './AboutScreen';

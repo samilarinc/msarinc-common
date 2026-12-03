@@ -15,6 +15,7 @@ import {
 } from '@msarinc/ui';
 import { ThemeFoundationDemo } from './src/demos/ThemeFoundationDemo';
 import { FormControlsDemo } from './src/demos/FormControlsDemo';
+import DataDisplayDemo from './src/demos/DataDisplayDemo';
 import './src/i18n';
 
 const LANGUAGES = [
@@ -59,6 +60,7 @@ const DEMOS: { key: string; title: string; render: () => ReactNode }[] = [
       </ScrollView>
     ),
   },
+  { key: 'display', title: 'Display', render: () => <DataDisplayDemo /> },
 ];
 
 function Demo() {
