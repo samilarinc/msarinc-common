@@ -5,3 +5,7 @@ export type { ButtonProps, ButtonKind, ButtonSize, IconSlot } from './Button';
 export { IconButton } from './IconButton';
 export type { IconButtonProps } from './IconButton';
 export { useReduceMotion } from './useReduceMotion';
+export { HoldButton } from './HoldButton';
+export type { HoldButtonProps, HoldButtonKind } from './HoldButton';
+export { holdProgress, holdProgressDone, holdReducer, HOLD_IDLE } from './hold';
+export type { HoldPhase, HoldState, HoldEvent, HoldOptions } from './hold';
