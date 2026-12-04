@@ -300,7 +300,8 @@ Press and hold until the bar is full to confirm; releasing early cancels and cal
 ```
 
 Props: `label`, `onConfirm`, `durationMs` (2000), `onHoldStart`, `onHoldCancel`, `onProgress(0..1)`,
-`onArm`, `armedAnnouncement`, `confirmWindowMs` (4000), `kind` (`primary`, `secondary`, `danger`),
+`onArm`, `armedAnnouncement`, `armedValueText` (accessibility value while armed, default
+`armedAnnouncement`), `confirmWindowMs` (4000), `kind` (`primary`, `secondary`, `danger`),
 `size` (`md`, `lg` (default) or a height in dp), `shape` (`rect`, `round`), `icon`, `hideLabel`,
 `accessibilityHint`, `accessibilityLabel`, `disabled`, `fullWidth`, `style`, `testID`.
 
@@ -374,7 +375,7 @@ screen readers. `formatValue`, `helper` and `disabled` are optional. The pure he
 A full-screen `Modal` with a coloured title band (`tone`: `danger` or `primary`), a frame, body
 (`message` and `children`) and large full-width `actions` (`label`, `onPress`, `kind`, ...). With
 `dismissable={false}` Android back and Escape do nothing. `blink` pulses the frame every
-`blinkPeriodMs` (1000) unless the OS reduce motion setting is on. The title is announced when the
+`blinkPeriodMs` (1000, never faster than 1400 to stay under 3 flashes per second) unless the OS reduce motion setting is on. The title is announced when the
 overlay opens.
 
 ### SVG entry
@@ -401,7 +402,9 @@ import { LineChart, QrCode } from '@msarinc/ui/svg';
 `LineChart` draws evenly spaced `values` as an `area` (default) or `line` (`variant`), with
 optional `minY`/`maxY`, axis labels, `tone`, `height` (180) and `strokeWidth`. Moving a finger over
 it calls `onScrub(index)` with the nearest point whenever it changes; with `onScrub` set it is also
-`adjustable` for screen readers. `scrubIndex(x, width, count)` and `chartRange(values, min?, max?)`
+`adjustable` for screen readers, which read `accessibilityValueText(index)` (default: the number)
+for the selected point. Only a mostly horizontal drag scrubs, so a parent `ScrollView` can still
+scroll vertically. `scrubIndex(x, width, count)` and `chartRange(values, min?, max?)`
 are the pure helpers behind it.
 
 `QrCode` encodes `value` as UTF-8 with `qrcode-generator` at error correction `level` (`L`, `M`
