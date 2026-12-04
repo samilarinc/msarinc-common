@@ -16,6 +16,11 @@
       "types": "./dist/lean.d.ts",
       "import": "./dist/lean.js",
       "default": "./dist/lean.js"
+    },
+    "./svg": {
+      "types": "./dist/svg/index.d.ts",
+      "import": "./dist/svg/index.js",
+      "default": "./dist/svg/index.js"
     }
   },
   "files": [
@@ -31,7 +36,8 @@
     "react-native": "*",
     "@react-native-async-storage/async-storage": "*",
     "lucide-react-native": "*",
-    "react-dom": ">=18"
+    "react-dom": ">=18",
+    "react-native-svg": ">=15"
   },
   "peerDependenciesMeta": {
     "@react-native-async-storage/async-storage": {
@@ -42,10 +48,14 @@
     },
     "react-dom": {
       "optional": true
+    },
+    "react-native-svg": {
+      "optional": true
     }
   },
   "dependencies": {
-    "@msarinc/theme-core": "*"
+    "@msarinc/theme-core": "*",
+    "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
     "@react-native-async-storage/async-storage": "^2.1.0",
@@ -55,6 +65,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-native": "^0.81.5",
+    "react-native-svg": "15.16.2",
     "tsup": "^8.3.5",
     "typescript": "^5.7.2"
   }
