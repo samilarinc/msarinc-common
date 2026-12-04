@@ -13,7 +13,7 @@ import {
 } from 'react-native';
 import { RADIUS } from '@msarinc/theme-core';
 import { useTheme } from '../BaseThemeProvider';
-import { useFocusRing } from '../primitives/useFocusRing';
+import { useFocusRing, webOutlineNone } from '../primitives/useFocusRing';
 
 export interface SplitViewProps {
   primary: ReactNode;
@@ -42,6 +42,8 @@ const BAR = 12;
 const BAR_COLLAPSED = 24;
 const STEP = 16;
 const BIG_STEP = 64;
+
+const insetRing = { outlineOffset: -2 } as unknown as ViewStyle;
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
@@ -197,14 +199,15 @@ export function SplitView({
           marginRight: -endMargin,
           alignItems: collapsed ? (side === 'end' ? 'flex-end' : 'flex-start') : 'center',
         },
-        web && styles.webHandle,
+        web && [styles.webHandle, webOutlineNone],
       ]}
     >
       <View
         style={[
           styles.bar,
           { width: bar, backgroundColor: semantic.surfaceAlt, borderColor: colors.border },
-          ringStyle,
+          // Inset, as the pane edges and the container clip anything outside the bar.
+          ringStyle && [ringStyle, insetRing],
         ]}
       >
         {collapsed ? (
