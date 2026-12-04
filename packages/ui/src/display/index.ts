@@ -23,3 +23,5 @@ export { default as Timeline } from './Timeline';
 export type { TimelineProps } from './Timeline';
 export { printPage, NoPrint, PrintOnly, PRINT_PAGE_STYLE } from './print';
 export type { PrintWrapperProps } from './print';
+export { StatGrid, StatTile } from './StatGrid';
+export type { StatGridProps, StatTileProps } from './StatGrid';
