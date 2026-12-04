@@ -122,7 +122,8 @@ export default function Timeline<T>({
       renderItem={renderItem}
       extraData={[colors, min, listProps?.extraData]}
       ListEmptyComponent={
-        typeof empty === 'string' ? <Text style={[styles.empty, { color: colors.textMuted }]}>{empty}</Text> : <>{empty}</>
+        // A View, not a Fragment: VirtualizedList clones the empty element with an onLayout prop.
+        typeof empty === 'string' ? <Text style={[styles.empty, { color: colors.textMuted }]}>{empty}</Text> : <View>{empty}</View>
       }
       style={[style, listProps?.style]}
       testID={testID}
