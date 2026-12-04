@@ -8,7 +8,6 @@ import {
   IconButton,
   Menu,
   Popover,
-  QrCode,
   SplitView,
   ToggleButtonGroup,
   Tooltip,
@@ -17,6 +16,7 @@ import {
   useToast,
   type PickedFile,
 } from '@msarinc/ui';
+import { QrCode } from '@msarinc/ui/svg';
 
 const LAYERS = [
   { key: 'teams', label: 'Teams', icon: '◉', showLabel: true },

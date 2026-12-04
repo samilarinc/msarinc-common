@@ -23,3 +23,7 @@ export { default as Timeline } from './Timeline';
 export type { TimelineProps } from './Timeline';
 export { printPage, printPageStyle, setPrintPageStyle, NoPrint, PrintOnly, PRINT_PAGE_STYLE } from './print';
 export type { PrintWrapperProps, PrintPageOptions } from './print';
+export { StatGrid, StatTile } from './StatGrid';
+export type { StatGridProps, StatTileProps } from './StatGrid';
+export { default as PhotoStrip } from './PhotoStrip';
+export type { PhotoStripProps, PhotoStripItem } from './PhotoStrip';

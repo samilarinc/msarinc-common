@@ -23,3 +23,5 @@ export { Menu } from './Menu';
 export type { MenuProps, MenuItem, MenuTriggerProps } from './Menu';
 export { Tooltip } from './Tooltip';
 export type { TooltipProps } from './Tooltip';
+export { default as AttentionOverlay } from './AttentionOverlay';
+export type { AttentionOverlayProps, AttentionAction } from './AttentionOverlay';

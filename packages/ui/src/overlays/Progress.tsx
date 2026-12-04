@@ -1,6 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  AccessibilityInfo,
   ActivityIndicator,
   Animated,
   Easing,
@@ -10,6 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { RADIUS } from '@msarinc/theme-core';
+import { useReduceMotion } from '../primitives/useReduceMotion';
 import { useNativeDriver, useOverlayTheme, type FeedbackTone } from './shared';
 
 export interface ProgressBarProps {
@@ -25,22 +25,6 @@ export interface ProgressBarProps {
 }
 
 const INDETERMINATE_SHARE = 0.35;
-
-function useReduceMotion() {
-  const [reduce, setReduce] = useState(false);
-  useEffect(() => {
-    let alive = true;
-    AccessibilityInfo.isReduceMotionEnabled()
-      .then((enabled) => alive && setReduce(enabled))
-      .catch(() => {});
-    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduce);
-    return () => {
-      alive = false;
-      sub.remove();
-    };
-  }, []);
-  return reduce;
-}
 
 export function ProgressBar({ value, accessibilityLabel, tone = 'primary', height = 8, style, testID }: ProgressBarProps) {
   const { colors } = useOverlayTheme();

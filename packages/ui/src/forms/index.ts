@@ -27,3 +27,6 @@ export { ColorSwatchPicker, COLOR_SWATCHES } from './ColorSwatchPicker';
 export type { ColorSwatchPickerProps, ColorSwatch } from './ColorSwatchPicker';
 export { ToggleButtonGroup } from './ToggleButtonGroup';
 export type { ToggleButtonGroupProps, ToggleButtonItem } from './ToggleButtonGroup';
+export { StepperField } from './StepperField';
+export type { StepperFieldProps, StepperPreset } from './StepperField';
+export { clampStep, stepValue } from './stepper';

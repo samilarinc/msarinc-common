@@ -8,7 +8,7 @@ native and on the web through `react-native-web`, so there is no separate DOM pa
 | Package | Path | Contents |
 | --- | --- | --- |
 | `@msarinc/theme-core` | `packages/core` | Palettes (`light`, `dark`, `lights-out`, opt-in `high-contrast` and `night`), design tokens (`SPACING`, `RADIUS`, `FONT_SIZES`, `TOUCH`) and a storage-agnostic theme store. No React dependency. |
-| `@msarinc/ui` | `packages/ui` | `ThemeProvider`, `BaseThemeProvider`, `ThemeToggle`, `Touchable`, `Button`, `IconButton`, `LanguageSelector`, `FontSizeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`, a base style kit (`createBaseStyles`), form controls, data display components, dialogs, sheets, menus, popovers, tooltips, toasts, progress indicators, `SplitView`, `QrCode` and `useHotkeys`. |
+| `@msarinc/ui` | `packages/ui` | `ThemeProvider`, `BaseThemeProvider`, `ThemeToggle`, `Touchable`, `Button`, `IconButton`, `LanguageSelector`, `FontSizeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`, a base style kit (`createBaseStyles`), form controls, data display components, dialogs, sheets, menus, popovers, tooltips, toasts, progress indicators, `SplitView`, `useHotkeys` and field components (`HoldButton`, `StatGrid`, `PhotoStrip`, `StepperField`, `AttentionOverlay`). `@msarinc/ui/svg` adds `LineChart` and `QrCode` on `react-native-svg`. |
 | `@msarinc/i18n-common` | `packages/i18n` | Translation strings shared by every app (`tr`, `en`), exported as plain resources. |
 | `@msarinc/firebase` | `packages/firebase` | Firebase setup, Google sign-in (`AuthProvider`, `useAuth`) and Firestore helpers. |
 | `@msarinc/supabase` | `packages/supabase` | Supabase client, sign-in (Google, e-mail link, PKCE on web and native: `authClientOptions`, `signInWithGoogle`, `sendEmailSignInLink`, `listenForSignInLinks`) and Storage helpers (`uploadImage`, `deleteImage`). |
@@ -135,9 +135,9 @@ or an element from any icon set.
 
 ### Lean entry
 
-`@msarinc/ui/lean` leaves out everything that needs AsyncStorage, `lucide-react-native`, `react-dom`
-or `react-native-svg` (`ThemeProvider`, `ThemeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`,
-`QrCode`), so apps without those packages can use the rest. Use `BaseThemeProvider` there; it keeps the
+`@msarinc/ui/lean` leaves out everything that needs AsyncStorage, `lucide-react-native` or
+`react-dom` (`ThemeProvider`, `ThemeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`), so
+apps without those packages can use the rest, including the field components below. Use `BaseThemeProvider` there; it keeps the
 preference in memory unless `storage` is given. Both entries share one theme context.
 
 `lucide-react-native`, `@react-native-async-storage/async-storage`, `react-dom` and
@@ -254,15 +254,6 @@ and a white page. For another page, `setPrintPageStyle({ size: 'A3', orientation
 installs an overriding `@page` rule (`margin` defaults to `12mm`, `null` removes it again), and
 `printPage(opts)` does the same right before printing. `printPageStyle(opts)` returns the CSS text.
 
-`QrCode` draws `value` with `react-native-svg` in black on white whatever the theme (`color`,
-`background`), with a 4-module quiet zone, `errorCorrection` `M` by default and a required
-`accessibilityLabel`. `qrMatrix(value, errorCorrection)` returns the modules as `boolean[][]`. It is
-only in the main entry.
-
-```tsx
-<QrCode value={joinUrl} size={240} accessibilityLabel={t('joinQr')} />
-```
-
 `AboutScreen` also accepts `header`, `footer` (e.g. the version), `scrollEnabled`, `contentStyle`,
 and per section `footnote` and two kinds of entries: `links` are URL pill buttons side by side,
 `items` are stacked title/subtitle rows (selectable text, e.g. a data source with its licence) that
@@ -342,6 +333,144 @@ useHotkeys([
   { keys: 'Escape', handler: closePanel, allowInInputs: true },
 ]);
 ```
+
+### Field components
+
+Large, glove-friendly controls for outdoor use. Like the rest they contain no text of their own,
+take colours only from the palette (so the `night` theme stays red-only), and every touch target is
+at least `minTouchSize` (48); primary actions are at least 56.
+
+#### HoldButton
+
+Press and hold until the bar is full to confirm; releasing early cancels and calls nothing.
+
+```tsx
+<HoldButton
+  label={t('finish')}
+  kind="danger"
+  durationMs={2000}
+  accessibilityHint={t('hold_hint')}
+  armedAnnouncement={t('activate_again')}
+  onHoldStart={() => Vibration.vibrate(20)}
+  onHoldCancel={() => Vibration.cancel()}
+  onConfirm={finish}
+/>
+<HoldButton label={t('sos')} icon="!" hideLabel shape="round" size={72} kind="danger" onConfirm={sos} />
+```
+
+Props: `label`, `onConfirm`, `durationMs` (2000), `onHoldStart`, `onHoldCancel`, `onProgress(0..1)`,
+`onArm`, `armedAnnouncement`, `armedValueText` (accessibility value while armed, default
+`armedAnnouncement`), `confirmWindowMs` (4000), `kind` (`primary`, `secondary`, `danger`),
+`size` (`md`, `lg` (default) or a height in dp), `shape` (`rect`, `round`), `icon`, `hideLabel`,
+`accessibilityHint`, `accessibilityLabel`, `disabled`, `fullWidth`, `style`, `testID`.
+
+Screen readers cannot hold, so the button exposes an `activate` accessibility action: the first
+activation arms it (announces `armedAnnouncement`, draws a focus-coloured border), a second one within
+`confirmWindowMs` confirms. Only RN `Animated` is used. The logic is the pure `holdReducer(state,
+event, { durationMs, confirmWindowMs })` state machine (`HOLD_IDLE` start state, events `pressIn`,
+`pressOut`, `tick`, `activate`, `reset`), with `holdProgress(elapsedMs, durationMs)` (0..1) and
+`holdProgressDone(elapsedMs, durationMs)`, all exported for tests.
+
+#### StatGrid and StatTile
+
+```tsx
+<StatGrid columns={3}>
+  <StatTile value="2.4" unit="km" label={t('distance')} />
+  <StatTile value="01:12" label={t('elapsed')} caption={t('since', { time })} />
+  <StatTile value={78} unit="%" label={t('battery')} tone="warning" onPress={openBattery} />
+</StatGrid>
+```
+
+`StatGrid` takes 2 to 4 `columns` (default 2) and a `gap`; the last row keeps the column width.
+`StatTile` takes `value`, `label`, `unit`, `caption`, `tone`, `valueSize` (32) and an optional
+`onPress`; screen readers hear "label, value unit, caption" unless `accessibilityLabel` is given.
+
+#### PhotoStrip
+
+```tsx
+<PhotoStrip
+  photos={photos} // { key, uri, accessibilityLabel? }[]
+  onAdd={pickPhoto}
+  addLabel={t('add_photo')}
+  onRemove={(key) => removePhoto(key)}
+  removeLabel={t('remove_photo')}
+  thumbnailHint={t('long_press_to_remove')}
+  photoLabel={(i, n) => t('photo_n_of_m', { n: i + 1, m: n })}
+  maxPhotos={5}
+/>
+```
+
+A horizontal row of thumbnails (`thumbnailSize`, default 88) and an add tile. Long-pressing a
+thumbnail calls `onRemove(key)`; screen readers get a `remove` action named `removeLabel`.
+`onPressPhoto(key)`, `addIcon` and `disabled` are optional.
+
+#### StepperField
+
+```tsx
+<StepperField label={t('spacing')} value={spacing} onChange={setSpacing} min={5} max={100} step={5}
+  unit="m" presets={[10, 20, 50]} decrementLabel={t('decrease')} incrementLabel={t('increase')} />
+```
+
+Large −/+ buttons (56 with the default `size="lg"`), a big value and optional preset chips
+(`presets` as numbers or `{ value, label }`, `presetsLabel`). The value stays on the step grid
+counted from `min` and inside `[min, max]`; presets are clamped only. The value is `adjustable` for
+screen readers. `formatValue`, `helper` and `disabled` are optional. The pure helpers are
+`clampStep(value, step, min?, max?)` (snap to the nearest grid value and clamp) and
+`stepValue(value, direction, step, min?, max?)` (the next grid value up or down).
+
+#### AttentionOverlay
+
+```tsx
+<AttentionOverlay
+  visible={overdue}
+  title={t('check_in_now')}
+  message={t('no_report_for', { minutes: 15 })}
+  dismissable={false}
+  blink
+  actions={[{ label: t('i_am_ok'), onPress: checkIn }, { label: t('later'), onPress: snooze }]}
+/>
+```
+
+A full-screen `Modal` with a coloured title band (`tone`: `danger` or `primary`), a frame, body
+(`message` and `children`) and large full-width `actions` (`label`, `onPress`, `kind`, ...). With
+`dismissable={false}` Android back and Escape do nothing. `blink` pulses the frame every
+`blinkPeriodMs` (1000, never faster than 1400 to stay under 3 flashes per second) unless the OS reduce motion setting is on. The title is announced when the
+overlay opens.
+
+### SVG entry
+
+`@msarinc/ui/svg` holds the components that draw with `react-native-svg` (>= 15). It is an optional
+peer dependency, so only apps that import this entry install it. The entry shares the theme context
+with the main and lean entries.
+
+```tsx
+import { LineChart, QrCode } from '@msarinc/ui/svg';
+
+<LineChart
+  values={elevations}
+  accessibilityLabel={t('elevation_summary')}
+  yLabels={[{ value: 1000, label: '1000 m' }]}
+  xLabels={[{ index: 0, label: '0 km' }, { index: elevations.length - 1, label: '6.5 km' }]}
+  selectedIndex={index}
+  onScrub={setIndex}
+  onScrubEnd={() => setIndex(null)}
+/>
+<QrCode value={payload} size={240} level="Q" quietZone={4} accessibilityLabel={t('share_code')} />
+```
+
+`LineChart` draws evenly spaced `values` as an `area` (default) or `line` (`variant`), with
+optional `minY`/`maxY`, axis labels, `tone`, `height` (180) and `strokeWidth`. Moving a finger over
+it calls `onScrub(index)` with the nearest point whenever it changes; with `onScrub` set it is also
+`adjustable` for screen readers, which read `accessibilityValueText(index)` (default: the number)
+for the selected point. Only a mostly horizontal drag scrubs, so a parent `ScrollView` can still
+scroll vertically. `scrubIndex(x, width, count)` and `chartRange(values, min?, max?)`
+are the pure helpers behind it.
+
+`QrCode` encodes `value` as UTF-8 with `qrcode-generator` at error correction `level` (`L`, `M`
+(default), `Q`, `H`) and draws it `size` dp wide including a `quietZone` (4 modules). Modules are
+always darker than the background: the theme's text and surface colours, swapped in dark themes.
+Text too long for a QR code calls `onError` and draws an empty square. `qrMatrix(value, level)`
+returns the modules as `boolean[][]` (true is dark, no quiet zone) and throws when the text does not fit.
 
 ## Development
 

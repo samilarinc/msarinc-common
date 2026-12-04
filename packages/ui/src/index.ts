@@ -30,6 +30,4 @@ export * from './display';
 export type { AboutSectionItem } from './AboutScreen';
 export * from './overlays';
 export * from './layout';
-// Needs react-native-svg, so it stays out of the lean entry and display/index.
-export { QrCode, qrMatrix } from './display/QrCode';
-export type { QrCodeProps, QrErrorCorrection } from './display/QrCode';
+// QrCode and LineChart need react-native-svg: they live only in the '@msarinc/ui/svg' entry.
