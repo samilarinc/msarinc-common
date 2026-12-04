@@ -72,11 +72,15 @@ export function setPrintPageStyle(opts: PrintPageOptions | null): void {
   if (!existing) doc.head.appendChild(el);
 }
 
+const isPageOptions = (value: unknown): value is PrintPageOptions =>
+  !!value && typeof value === 'object' && ('size' in value || 'orientation' in value || 'margin' in value);
+
 /** Opens the browser's print dialog, first applying `opts` with setPrintPageStyle when given; does nothing on native. */
 export function printPage(opts?: PrintPageOptions): void {
   if (Platform.OS !== 'web') return;
   ensurePrintStyles();
-  if (opts) setPrintPageStyle(opts);
+  // Also used as `onPress={printPage}`, where the argument is a press event and must not reset the page style.
+  if (isPageOptions(opts)) setPrintPageStyle(opts);
   (globalThis as { print?: () => void }).print?.();
 }
 
