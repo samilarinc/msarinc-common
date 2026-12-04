@@ -25,3 +25,5 @@ export { printPage, NoPrint, PrintOnly, PRINT_PAGE_STYLE } from './print';
 export type { PrintWrapperProps } from './print';
 export { StatGrid, StatTile } from './StatGrid';
 export type { StatGridProps, StatTileProps } from './StatGrid';
+export { default as PhotoStrip } from './PhotoStrip';
+export type { PhotoStripProps, PhotoStripItem } from './PhotoStrip';
