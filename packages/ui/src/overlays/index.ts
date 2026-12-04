@@ -17,3 +17,5 @@ export type { BannerProps } from './Banner';
 export { ProgressBar, Spinner } from './Progress';
 export type { ProgressBarProps, SpinnerProps } from './Progress';
 export type { FeedbackTone } from './shared';
+export { default as AttentionOverlay } from './AttentionOverlay';
+export type { AttentionOverlayProps, AttentionAction } from './AttentionOverlay';
