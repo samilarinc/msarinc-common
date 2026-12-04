@@ -21,3 +21,5 @@ export { Popover } from './Popover';
 export type { PopoverProps, PopoverPlacement } from './Popover';
 export { Menu } from './Menu';
 export type { MenuProps, MenuItem, MenuTriggerProps } from './Menu';
+export { Tooltip } from './Tooltip';
+export type { TooltipProps } from './Tooltip';
