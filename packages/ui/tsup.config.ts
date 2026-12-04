@@ -8,7 +8,15 @@ export default defineConfig({
   dts: true,
   sourcemap: true,
   clean: true,
-  external: ['react', 'react-dom', 'react-native', '@react-native-async-storage/async-storage', 'lucide-react-native'],
+  external: [
+    'react',
+    'react-dom',
+    'react-native',
+    '@react-native-async-storage/async-storage',
+    'lucide-react-native',
+    'react-native-svg',
+    'qrcode',
+  ],
   esbuildOptions(options) {
     options.jsx = 'automatic';
   },
