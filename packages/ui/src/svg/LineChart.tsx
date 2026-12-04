@@ -41,6 +41,8 @@ export interface LineChartProps {
   onScrub?: (index: number) => void;
   /** The finger was lifted. */
   onScrubEnd?: () => void;
+  /** Spoken value for the point at this index while a screen reader adjusts the chart. Default: the number. */
+  accessibilityValueText?: (index: number) => string;
   /** Default: 2. */
   strokeWidth?: number;
   style?: StyleProp<ViewStyle>;
@@ -67,6 +69,7 @@ export function LineChart({
   selectedIndex,
   onScrub,
   onScrubEnd,
+  accessibilityValueText,
   strokeWidth = 2,
   style,
   testID,
@@ -74,6 +77,7 @@ export function LineChart({
   const { colors, tones } = useDisplayTheme();
   const [width, setWidth] = useState(0);
   const lastIndex = useRef(-1);
+  const gesture = useRef({ x: 0, y: 0, horizontal: false });
   const color = tones[tone];
   const count = values.length;
 
@@ -99,7 +103,23 @@ export function LineChart({
       onScrub?.(index);
     }
   };
+  const grant = (e: GestureResponderEvent) => {
+    gesture.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY, horizontal: false };
+    scrub(e);
+  };
+  const move = (e: GestureResponderEvent) => {
+    const g = gesture.current;
+    if (!g.horizontal) {
+      const dx = Math.abs(e.nativeEvent.pageX - g.x);
+      const dy = Math.abs(e.nativeEvent.pageY - g.y);
+      // Until the drag is clearly horizontal a parent ScrollView may take the gesture over.
+      if (dx > dy && dx > 4) g.horizontal = true;
+      else return;
+    }
+    scrub(e);
+  };
   const endScrub = () => {
+    gesture.current.horizontal = false;
     lastIndex.current = -1;
     onScrubEnd?.();
   };
@@ -119,6 +139,11 @@ export function LineChart({
       accessible
       accessibilityRole={scrubbable ? 'adjustable' : 'image'}
       accessibilityLabel={accessibilityLabel}
+      accessibilityValue={
+        scrubbable && selected !== null
+          ? { text: accessibilityValueText ? accessibilityValueText(selected) : String(values[selected]) }
+          : undefined
+      }
       accessibilityActions={scrubbable ? [{ name: 'increment' }, { name: 'decrement' }] : undefined}
       onAccessibilityAction={scrubbable ? handleAction : undefined}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
@@ -170,10 +195,9 @@ export function LineChart({
         <View
           style={{ position: 'absolute', top: 0, bottom: 0, left, width: plotW }}
           onStartShouldSetResponder={() => true}
-          onMoveShouldSetResponder={() => true}
-          onResponderTerminationRequest={() => false}
-          onResponderGrant={scrub}
-          onResponderMove={scrub}
+          onResponderTerminationRequest={() => !gesture.current.horizontal}
+          onResponderGrant={grant}
+          onResponderMove={move}
           onResponderRelease={endScrub}
           onResponderTerminate={endScrub}
         />
