@@ -37,6 +37,8 @@ export interface HoldButtonProps {
   onArm?: () => void;
   /** Announced to screen readers when the button is armed, e.g. "Activate again to confirm". */
   armedAnnouncement?: string;
+  /** Accessibility value read while the button is armed. Default: armedAnnouncement. */
+  armedValueText?: string;
   /** Default: 4000. */
   confirmWindowMs?: number;
   /** Default: 'primary'. */
@@ -75,6 +77,7 @@ export function HoldButton({
   onProgress,
   onArm,
   armedAnnouncement,
+  armedValueText,
   confirmWindowMs = 4000,
   kind = 'primary',
   size = 'lg',
@@ -191,7 +194,8 @@ export function HoldButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled, selected: armed }}
+      accessibilityState={{ disabled }}
+      accessibilityValue={armed && (armedValueText ?? armedAnnouncement) ? { text: armedValueText ?? armedAnnouncement } : undefined}
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={handleAction}
       pressedOpacity={1}

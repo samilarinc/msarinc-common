@@ -31,7 +31,7 @@ export interface AttentionOverlayProps {
   tone?: 'danger' | 'primary';
   /** Pulses the frame; skipped while the OS reduce motion setting is on. Default: false. */
   blink?: boolean;
-  /** One pulse (dim and back). Default: 1000. */
+  /** One pulse (dim and back). Default: 1000; values below 1400 are raised to 1400 (WCAG 2.3.1). */
   blinkPeriodMs?: number;
   /** Shown before the title in the band. */
   icon?: ReactNode;
@@ -40,6 +40,7 @@ export interface AttentionOverlayProps {
 }
 
 const FRAME = 8;
+const MIN_HALF_PERIOD_MS = 700;
 
 /** Full-screen, high-priority alert with large actions; announced to screen readers when it opens. */
 export default function AttentionOverlay({
@@ -69,7 +70,8 @@ export default function AttentionOverlay({
       pulse.setValue(1);
       return;
     }
-    const half = Math.max(100, blinkPeriodMs / 2);
+    // At least 700 ms per half keeps the frame under 3 flashes per second (WCAG 2.3.1).
+    const half = Math.max(MIN_HALF_PERIOD_MS, blinkPeriodMs / 2);
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(pulse, { toValue: 0.2, duration: half, easing: Easing.inOut(Easing.quad), useNativeDriver }),
