@@ -17,3 +17,7 @@ export type { BannerProps } from './Banner';
 export { ProgressBar, Spinner } from './Progress';
 export type { ProgressBarProps, SpinnerProps } from './Progress';
 export type { FeedbackTone } from './shared';
+export { Popover } from './Popover';
+export type { PopoverProps, PopoverPlacement } from './Popover';
+export { Menu } from './Menu';
+export type { MenuProps, MenuItem, MenuTriggerProps } from './Menu';
