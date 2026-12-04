@@ -21,3 +21,6 @@ export { Tabs } from './Tabs';
 export type { TabsProps, TabItem } from './Tabs';
 export { ChipGroup } from './ChipGroup';
 export type { ChipGroupProps, ChipGroupSingleProps, ChipGroupMultiProps, ChipOption } from './ChipGroup';
+export { StepperField } from './StepperField';
+export type { StepperFieldProps, StepperPreset } from './StepperField';
+export { clampStep, stepValue } from './stepper';
