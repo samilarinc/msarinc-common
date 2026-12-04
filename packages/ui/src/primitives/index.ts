@@ -4,3 +4,4 @@ export { Button } from './Button';
 export type { ButtonProps, ButtonKind, ButtonSize, IconSlot } from './Button';
 export { IconButton } from './IconButton';
 export type { IconButtonProps } from './IconButton';
+export { useReduceMotion } from './useReduceMotion';

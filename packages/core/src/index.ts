@@ -4,7 +4,7 @@ export type { Palette, ThemeName, ThemePreference } from './palettes';
 export { createThemeStore } from './createThemeStore';
 export type { ThemeStorageAdapter, ThemeStore, ThemeStoreOptions } from './createThemeStore';
 export { TOUCH, DEFAULT_MIN_TOUCH_SIZE } from './tokens';
-export { contrastRatio, readableTextColor } from './contrast';
+export { contrastRatio, readableTextColor, relativeLuminance } from './contrast';
 export { EXTRA_THEMES, HIGH_CONTRAST_PALETTE, NIGHT_RED_PALETTE, resolveSemanticColors } from './fieldThemes';
 export type { ExtraThemeName, SemanticColors, ThemeDefinition } from './fieldThemes';
 export { NELAZIM_WEB_ORIGIN, buildShoppingLink, parseShoppingLink } from './shoppingLink';

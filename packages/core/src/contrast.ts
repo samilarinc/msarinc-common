@@ -1,6 +1,7 @@
 const HEX = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i;
 
-function luminance(color: string): number | undefined {
+/** WCAG relative luminance (0 black .. 1 white) of a #rgb / #rrggbb colour; undefined for other formats. */
+export function relativeLuminance(color: string): number | undefined {
   const hex = HEX.exec(color)?.[1];
   if (!hex) return undefined;
   const full = hex.length === 3 ? hex.replace(/./g, (c) => c + c) : hex;
@@ -13,8 +14,8 @@ function luminance(color: string): number | undefined {
 
 /** WCAG contrast ratio of two #rgb / #rrggbb colours; undefined for other formats. */
 export function contrastRatio(a: string, b: string): number | undefined {
-  const la = luminance(a);
-  const lb = luminance(b);
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
   if (la === undefined || lb === undefined) return undefined;
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
