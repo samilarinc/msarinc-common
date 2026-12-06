@@ -23,6 +23,8 @@ export interface AboutContact {
   icon: AboutIcon;
   label: string;
   url: string;
+  /** Handles the press instead of opening `url`, e.g. to move to a screen of the app; `url` stays its key */
+  onPress?: () => void;
 }
 
 export interface AboutProfile {
@@ -33,6 +35,11 @@ export interface AboutProfile {
   /** Optional highlighted link (e.g. a donation page) shown as a button under the role. */
   support?: AboutContact;
   contacts: AboutContact[];
+  /**
+   * Links into the app itself (e.g. its roadmap), shown under the contacts past a divider labelled `title`, in
+   * filled buttons so they don't read as more ways to reach the author.
+   */
+  appLinks?: { title: string; links: AboutContact[] };
 }
 
 export interface AboutUpdate {
@@ -124,6 +131,29 @@ export default function AboutScreen({
               </TouchableOpacity>
             ))}
           </View>
+          {profile.appLinks && (
+            <>
+              <View style={styles.labeledDivider}>
+                <View style={styles.dividerLine} />
+                <Text style={styles.dividerLabel}>{profile.appLinks.title}</Text>
+                <View style={styles.dividerLine} />
+              </View>
+              <View style={[styles.linkRow, styles.contactRow]}>
+                {profile.appLinks.links.map((link) => (
+                  <TouchableOpacity
+                    key={link.url}
+                    style={[styles.linkButton, styles.appLinkButton]}
+                    onPress={link.onPress ?? (() => Linking.openURL(link.url))}
+                    activeOpacity={0.8}
+                    accessibilityRole="link"
+                  >
+                    <link.icon color={colors.white} size={16} style={styles.infoIcon} />
+                    <Text style={[styles.linkText, styles.appLinkText]}>{link.label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </>
+          )}
         </View>
       )}
 
@@ -263,6 +293,18 @@ const getStyles = (colors: Palette) =>
       backgroundColor: colors.border,
       marginVertical: 16,
     },
+    labeledDivider: {
+      width: '100%',
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      marginTop: 20,
+      marginBottom: 14,
+    },
+    dividerLine: { flex: 1, height: 1, backgroundColor: colors.border },
+    dividerLabel: { fontSize: 13, fontWeight: '600', color: colors.textMuted },
+    appLinkButton: { backgroundColor: colors.primary, borderColor: colors.primary },
+    appLinkText: { color: colors.white },
     infoIcon: { marginRight: 8 },
     section: {
       backgroundColor: colors.surface,
