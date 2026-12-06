@@ -13,6 +13,7 @@ import {
   Section,
   Timeline,
   printPage,
+  setPrintPageStyle,
   useTheme,
   type BadgeTone,
   type DataTableColumn,
@@ -145,9 +146,15 @@ export default function DataDisplayDemo() {
             <Text style={[styles.printTitle, { color: colors.text }]}>Sector report</Text>
           </PrintOnly>
           <NoPrint>
-            <View style={styles.pad}>
-              <Card onPress={printPage}>
+            <View style={[styles.pad, styles.printRow]}>
+              <Card onPress={() => printPage()}>
                 <Text style={{ color: colors.text }}>Print this table (web)</Text>
+              </Card>
+              <Card onPress={() => printPage({ size: 'A3', orientation: 'landscape' })}>
+                <Text style={{ color: colors.text }}>Print on A3 landscape</Text>
+              </Card>
+              <Card onPress={() => setPrintPageStyle(null)}>
+                <Text style={{ color: colors.text }}>Back to A4</Text>
               </Card>
             </View>
           </NoPrint>
@@ -209,5 +216,6 @@ const styles = StyleSheet.create({
   notice: { fontSize: 13, paddingHorizontal: 16 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 16 },
   cards: { gap: 12 },
+  printRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   printTitle: { fontSize: 20, fontWeight: '700', padding: 16 },
 });

@@ -8,7 +8,7 @@ native and on the web through `react-native-web`, so there is no separate DOM pa
 | Package | Path | Contents |
 | --- | --- | --- |
 | `@msarinc/theme-core` | `packages/core` | Palettes (`light`, `dark`, `lights-out`, opt-in `high-contrast` and `night`), design tokens (`SPACING`, `RADIUS`, `FONT_SIZES`, `TOUCH`) and a storage-agnostic theme store. No React dependency. |
-| `@msarinc/ui` | `packages/ui` | `ThemeProvider`, `BaseThemeProvider`, `ThemeToggle`, `Touchable`, `Button`, `IconButton`, `LanguageSelector`, `FontSizeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`, a base style kit (`createBaseStyles`), form controls, data display components, dialogs, sheets, toasts, progress indicators and field components (`HoldButton`, `StatGrid`, `PhotoStrip`, `StepperField`, `AttentionOverlay`). `@msarinc/ui/svg` adds `LineChart` and `QrCode` on `react-native-svg`. |
+| `@msarinc/ui` | `packages/ui` | `ThemeProvider`, `BaseThemeProvider`, `ThemeToggle`, `Touchable`, `Button`, `IconButton`, `LanguageSelector`, `FontSizeToggle`, `HeaderNavButtons`, `HeaderMenu`, `AboutScreen`, a base style kit (`createBaseStyles`), form controls, data display components, dialogs, sheets, menus, popovers, tooltips, toasts, progress indicators, `SplitView`, `useHotkeys` and field components (`HoldButton`, `StatGrid`, `PhotoStrip`, `StepperField`, `AttentionOverlay`). `@msarinc/ui/svg` adds `LineChart` and `QrCode` on `react-native-svg`. |
 | `@msarinc/i18n-common` | `packages/i18n` | Translation strings shared by every app (`tr`, `en`), exported as plain resources. |
 | `@msarinc/firebase` | `packages/firebase` | Firebase setup, Google sign-in (`AuthProvider`, `useAuth`) and Firestore helpers. |
 | `@msarinc/supabase` | `packages/supabase` | Supabase client, sign-in (Google, e-mail link, PKCE on web and native: `authClientOptions`, `signInWithGoogle`, `sendEmailSignInLink`, `listenForSignInLinks`) and Storage helpers (`uploadImage`, `deleteImage`). |
@@ -140,10 +140,11 @@ or an element from any icon set.
 apps without those packages can use the rest, including the field components below. Use `BaseThemeProvider` there; it keeps the
 preference in memory unless `storage` is given. Both entries share one theme context.
 
-`lucide-react-native`, `@react-native-async-storage/async-storage` and `react-dom` are optional
-peer dependencies, so npm 7+ no longer installs them on its own. An app that imports the main
-`@msarinc/ui` entry must list `lucide-react-native` and `@react-native-async-storage/async-storage`
-in its own `dependencies` (and `react-dom` when it runs on the web).
+`lucide-react-native`, `@react-native-async-storage/async-storage`, `react-dom` and
+`react-native-svg` are optional peer dependencies, so npm 7+ no longer installs them on its own. An
+app that imports the main `@msarinc/ui` entry must list `lucide-react-native` and
+`@react-native-async-storage/async-storage` in its own `dependencies` (and `react-dom` when it runs
+on the web), plus `react-native-svg` (`npx expo install react-native-svg`) when it renders `QrCode`.
 
 ### Localization
 
@@ -180,7 +181,8 @@ client ids from `EXPO_PUBLIC_GOOGLE_*`. Wrap the app in `AuthProvider` and use `
 
 `@msarinc/ui` has themed form controls that need no extra native module or icon package:
 `TextField`, `SearchField`, `NumberField`, `DateTimeField`, `Switch`, `SwitchRow`, `Checkbox`,
-`ChoiceList`, `SegmentedControl`, `Tabs` and `ChipGroup`.
+`ChoiceList`, `SegmentedControl`, `Tabs`, `ChipGroup`, `ToggleButtonGroup`, `ColorSwatchPicker` and
+`FilePickerButton`.
 
 ```tsx
 <NumberField label={t('spacing')} value={spacing} onChange={setSpacing} min={5} step={5} unit="m"
@@ -203,11 +205,21 @@ client ids from `EXPO_PUBLIC_GOOGLE_*`. Wrap the app in `AuthProvider` and use `
 - `Switch` is drawn with Views rather than the RN `Switch`, so no white thumb appears in dark
   themes. Inputs take their placeholder, selection and cursor colours from the palette.
 - `Tabs` renders only the tab bar; render the selected tab's content yourself.
+- `ToggleButtonGroup` is a toolbar of toggle buttons (`aria-pressed` on the web); `multiple={false}`
+  keeps at most one pressed. Pressed buttons are filled and bold, released ones outlined. An item's
+  `label` is its accessibility label and is shown as text when it has no `icon` or `showLabel` is set.
+- `ColorSwatchPicker` is a radio group of round swatches; the default `COLOR_SWATCHES` are the
+  Okabe–Ito colours plus black, grey and white. The selected swatch gets a thick ring and a check in
+  black or white, whichever is readable on it.
+- `FilePickerButton` opens a hidden `<input type="file">` on the web (`accept`, `multiple`) and
+  hands `onFiles` a list of `PickedFile` (`name`, `size`, `type`, `arrayBuffer()`, the web `File` in
+  `native`). `dropZone` adds a drag-and-drop area on the web. On native it calls the app's
+  `pickNative` (e.g. built on `expo-document-picker`) and is disabled without one.
 - The controls contain no text of their own; pass translated labels through props.
 
 ### Data display
 
-`ListRow`, `Section`, `Card`, `Badge`, `EmptyState`, `ScreenHeader`, `DataTable`, `Timeline` and the
+`ListRow`, `Section`, `Card`, `Badge`, `EmptyState`, `ScreenHeader`, `DataTable`, `Timeline`, `QrCode` and the
 print helpers. They take every text and icon through props (icons as `ReactNode`), and rows, headers
 and buttons are at least 48px high (`minHitSize` per component, or `minTouchSize` on the provider).
 
@@ -238,7 +250,9 @@ with `toLocaleUpperCase(locale)`. `ScreenHeader` has no navigation or safe-area 
 
 `printPage()` opens the browser's print dialog (no-op on native). Content inside `NoPrint` is left
 out of the printout, `PrintOnly` content appears only there, and `PRINT_PAGE_STYLE` sets A4 margins
-and a white page.
+and a white page. For another page, `setPrintPageStyle({ size: 'A3', orientation: 'landscape' })`
+installs an overriding `@page` rule (`margin` defaults to `12mm`, `null` removes it again), and
+`printPage(opts)` does the same right before printing. `printPageStyle(opts)` returns the CSS text.
 
 `AboutScreen` also accepts `header`, `footer` (e.g. the version), `scrollEnabled`, `contentStyle`,
 and per section `footnote` and two kinds of entries: `links` are URL pill buttons side by side,
@@ -271,9 +285,54 @@ if (await confirm({ title: t('delete_q'), confirmLabel: t('delete'), cancelLabel
 | `Select` | Field that opens a `Sheet` of options, with an optional accent and case insensitive filter (`searchable`). |
 | `useToast`, `Banner` | Transient and inline messages. `danger` is announced assertively, other tones politely. |
 | `ProgressBar`, `Spinner` | Determinate (`value` 0..1) or indeterminate progress, and a palette coloured `ActivityIndicator`. |
+| `Popover` | Panel placed next to `anchorRef` (`placement` `bottom-start` by default, flipped and kept inside the window). Closes on an outside press, Android back and Escape. |
+| `Menu` | Action list in a `Popover`; `trigger` renders the opener and gets `onPress`, `ref` and `expanded`. Arrow keys, Home and End move between items on the web. Items with `checked` defined are checkboxes and leave the menu open. |
+| `Tooltip` | Label for the wrapped control: on hover and keyboard focus on the web (also over disabled controls, Escape hides it), on long press on native. The label is also the wrapper's `accessibilityHint`. |
+
+```tsx
+<Menu
+  accessibilityLabel={t('mapOptions')}
+  trigger={({ onPress, ref }) => (
+    <View ref={ref} collapsable={false}>
+      <Button label={t('options')} onPress={onPress} />
+    </View>
+  )}
+  items={[
+    { key: 'grid', label: t('showGrid'), checked: showGrid, onSelect: toggleGrid },
+    { key: 'clear', label: t('clear'), destructive: true, onSelect: clear },
+  ]}
+/>
+```
 
 Like the other components they contain no text of their own, so labels such as `closeLabel` and
 `cancelLabel` are required props. Touch targets are at least 48px; lower it with `minHitSize`.
+
+### Layout and shortcuts
+
+`SplitView` puts a flexible `primary` pane and a fixed-width `secondary` pane (`side="end"` or
+`"start"`) in a row, with a handle between them. Drag the handle, or focus it on the web and use the
+arrow keys (16px, 64px with Shift), Home / End (`minSize` / `maxSize`) and Enter or Space to collapse
+and reopen the secondary pane. Dragging it well below `minSize` collapses it too. `size` and
+`collapsed` can be controlled (`onSizeChange`, `onCollapsedChange`) or left to the component
+(`defaultSize` 400, between `minSize` 280 and `maxSize` 720). `handleLabel` names the handle.
+
+```tsx
+<SplitView primary={<Map />} secondary={<Panel />} size={width} onSizeChange={setWidth}
+  collapsed={collapsed} onCollapsedChange={setCollapsed} handleLabel={t('resizePanel')} />
+```
+
+`useHotkeys(bindings, { enabled })` adds one `keydown` listener on the web (a no-op on native).
+`keys` is e.g. `'s'`, `'Escape'`, `'/'`, `'mod+k'` (Ctrl or Cmd) or `'shift+?'`; letters are case
+insensitive. Shortcuts are ignored while focus is in an input, textarea, select or contenteditable
+element unless `allowInInputs`, and call `preventDefault` unless `preventDefault: false`.
+`matchHotkey(keys, event)` is the pure matcher behind it.
+
+```tsx
+useHotkeys([
+  { keys: 'mod+k', handler: openSearch },
+  { keys: 'Escape', handler: closePanel, allowInInputs: true },
+]);
+```
 
 ### Field components
 

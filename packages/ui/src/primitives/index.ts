@@ -4,6 +4,8 @@ export { Button } from './Button';
 export type { ButtonProps, ButtonKind, ButtonSize, IconSlot } from './Button';
 export { IconButton } from './IconButton';
 export type { IconButtonProps } from './IconButton';
+export { useHotkeys, matchHotkey } from './useHotkeys';
+export type { HotkeyBinding, KeyboardEventLike, UseHotkeysOptions } from './useHotkeys';
 export { useReduceMotion } from './useReduceMotion';
 export { HoldButton } from './HoldButton';
 export type { HoldButtonProps, HoldButtonKind } from './HoldButton';

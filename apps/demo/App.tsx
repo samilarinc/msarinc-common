@@ -18,6 +18,7 @@ import { ThemeFoundationDemo } from './src/demos/ThemeFoundationDemo';
 import { FormControlsDemo } from './src/demos/FormControlsDemo';
 import DataDisplayDemo from './src/demos/DataDisplayDemo';
 import { OverlaysDemo } from './src/demos/OverlaysDemo';
+import { WorkspaceDemo } from './src/demos/WorkspaceDemo';
 import { FieldDemo } from './src/demos/FieldDemo';
 import './src/i18n';
 
@@ -65,6 +66,7 @@ const DEMOS: { key: string; title: string; render: () => ReactNode }[] = [
   },
   { key: 'display', title: 'Display', render: () => <DataDisplayDemo /> },
   { key: 'overlays', title: 'Overlays', render: () => <OverlaysDemo /> },
+  { key: 'workspace', title: 'Workspace', render: () => <WorkspaceDemo /> },
   { key: 'field', title: 'Field', render: () => <FieldDemo /> },
 ];
 
