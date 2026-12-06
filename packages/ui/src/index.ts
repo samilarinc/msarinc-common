@@ -29,3 +29,19 @@ export * from './forms';
 export * from './display';
 export type { AboutSectionItem } from './AboutScreen';
 export * from './overlays';
+export {
+  default as BugReportSheet,
+  BugReportProvider,
+  useBugReport,
+  BUG_REPORT_MAX_MESSAGE_LENGTH,
+  BUG_REPORT_MAX_NAME_LENGTH,
+  BUG_REPORT_MAX_EMAIL_LENGTH,
+} from './BugReportSheet';
+export type {
+  BugReportSheetProps,
+  BugReportSheetLabels,
+  BugReportDraft,
+  BugReportSubmission,
+  BugReportProviderProps,
+  BugReportContextValue,
+} from './BugReportSheet';

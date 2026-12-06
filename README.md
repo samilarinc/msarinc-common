@@ -378,6 +378,29 @@ A full-screen `Modal` with a coloured title band (`tone`: `danger` or `primary`)
 `blinkPeriodMs` (1000, never faster than 1400 to stay under 3 flashes per second) unless the OS reduce motion setting is on. The title is announced when the
 overlay opens.
 
+### Bug report form
+
+`BugReportSheet` is a bug report / suggestion form in a `Sheet`: a required message, an optional name and e-mail,
+a note on what goes with the report, then a sent state. It has no text and no backend of its own: pass translated
+`labels` and an `onSubmit({ message, name, email })` that returns a promise; a rejection shows `labels.submitFailed`
+and keeps what was typed. The fields cap at `BUG_REPORT_MAX_MESSAGE_LENGTH` (4000), `BUG_REPORT_MAX_NAME_LENGTH`
+(100) and `BUG_REPORT_MAX_EMAIL_LENGTH` (200); keep the same limits in the backend rules.
+
+`BugReportProvider` holds one sheet for the whole app. Its `onSubmit` also gets the `screen` last passed to
+`setCurrentScreen`; `useBugReport()` gives `openBugReport`, `closeBugReport`, `isOpen`, `setCurrentScreen` and
+`submittedCount` (goes up after each report, so a list of reports knows to reload). Opening on a phone shake stays
+in the app: call `openBugReport` from its shake detector while `isOpen` is false.
+
+```tsx
+<BugReportProvider
+  labels={{ title: t('bugReport.title'), message: t('bugReport.message'), /* ... */ }}
+  initialName={user?.displayName}
+  onSubmit={({ message, name, email, screen }) => submitBugReport({ message, name, email, screen })}
+>
+  <App />
+</BugReportProvider>
+```
+
 ### SVG entry
 
 `@msarinc/ui/svg` holds the components that draw with `react-native-svg` (>= 15). It is an optional
