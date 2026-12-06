@@ -22,6 +22,8 @@ export interface AboutContact {
   icon: AboutIcon;
   label: string;
   url: string;
+  /** Handles the press instead of opening `url`, e.g. to move to a screen of the app; `url` stays its key */
+  onPress?: () => void;
 }
 
 export interface AboutProfile {
@@ -115,7 +117,7 @@ export default function AboutScreen({ profile, sections, contentStyle }: AboutSc
                 <TouchableOpacity
                   key={link.url}
                   style={[styles.linkButton, styles.appLinkButton]}
-                  onPress={() => Linking.openURL(link.url)}
+                  onPress={link.onPress ?? (() => Linking.openURL(link.url))}
                   activeOpacity={0.8}
                   accessibilityRole="link"
                 >
