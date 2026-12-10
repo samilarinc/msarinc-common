@@ -119,9 +119,8 @@ export default function Sheet({
           />
         </Animated.View>
         <KeyboardAvoidingView
-          // KeyboardAvoidingView only pads by the part of the keyboard that actually covers it, so this is
-          // also safe where Android already resizes the window.
-          behavior={Platform.OS === 'web' ? undefined : 'padding'}
+          // Android pans/resizes the window itself; padding on top of that made the sheet jump above the keyboard.
+          behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           style={asPanel ? styles.panelArea : styles.bottomArea}
         >
           <Animated.View

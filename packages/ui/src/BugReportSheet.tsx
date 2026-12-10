@@ -49,6 +49,8 @@ export interface BugReportSheetProps {
   onSubmitted?: () => void;
   /** Focus the message field on open. Default: false. */
   autoFocus?: boolean;
+  /** Extra bottom padding of the sheet, e.g. the safe area inset. */
+  bottomInset?: number;
   minHitSize?: number;
   testID?: string;
 }
@@ -63,6 +65,7 @@ export default function BugReportSheet({
   initialEmail,
   onSubmitted,
   autoFocus = false,
+  bottomInset,
   minHitSize,
   testID,
 }: BugReportSheetProps) {
@@ -104,7 +107,7 @@ export default function BugReportSheet({
   };
 
   return (
-    <Sheet visible={visible} onRequestClose={onClose} title={labels.title} closeLabel={labels.close} minHitSize={minHitSize} testID={testID}>
+    <Sheet visible={visible} onRequestClose={onClose} title={labels.title} closeLabel={labels.close} bottomInset={bottomInset} minHitSize={minHitSize} testID={testID}>
       {sent ? (
         <View style={styles.sent} accessibilityLiveRegion="polite">
           <Text accessibilityRole="header" style={[styles.sentTitle, { color: colors.text }]}>
