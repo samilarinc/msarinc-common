@@ -14,7 +14,7 @@ const withOpacity = (color: string, opacity: number) => {
   const hex = color.replace('#', '');
   if (!/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(hex)) return color;
   const full = hex.length === 3 ? hex.split('').map(ch => ch + ch).join('') : hex;
-  const n = parseInt(full, 16);
+  const n = Number.parseInt(full, 16);
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${opacity})`;
 };
 
