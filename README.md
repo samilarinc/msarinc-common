@@ -508,3 +508,7 @@ With `npm run dev` running, press `w` in the Expo CLI to open the demo in a brow
 for an Android emulator / iOS simulator.
 
 `npm run check:keys -w @msarinc/i18n-common` verifies that `tr.json` and `en.json` have the same keys.
+
+## License
+
+[GPL-3.0](LICENSE)
